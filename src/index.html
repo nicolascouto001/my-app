@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nícolas.couto.ai — AI Assistant</title>
+
+    <link rel="stylesheet" href="styles/variables.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/components/card.css" />
+    <link rel="stylesheet" href="styles/components/form.css" />
+    <link rel="stylesheet" href="styles/components/button.css" />
+    <link rel="stylesheet" href="styles/app.css" />
+    <link rel="stylesheet" href="styles/titlebar.css" />
+  </head>
+  <body>
+    <!-- Custom Titlebar (macOS Style) -->
+    <div id="custom-titlebar" class="titlebar">
+      <div class="titlebar-controls">
+        <button id="titlebar-close" class="window-control close" aria-label="Close"></button>
+        <button id="titlebar-minimize" class="window-control minimize" aria-label="Minimize"></button>
+        <button id="titlebar-maximize" class="window-control maximize" aria-label="Maximize"></button>
+      </div>
+      <div class="titlebar-title">
+        <span class="titlebar-text">Nícolas.couto.ai — AI Assistant</span>
+      </div>
+    </div>
+    <!-- CAPTCHA VIEW (TELA TODA) -->
+    <main id="auth-view" class="auth-view">
+      <section class="auth-panel">
+        <div class="card auth-card">
+          <div class="auth-brand">
+            <span class="brand-icon" id="auth-brand-icon"></span>
+            <span class="brand-name">Nícolas<span>.couto.ai</span></span>
+          </div>
+
+          <header class="auth-header">
+            <h1>Enter your PIN</h1>
+            <p>Unlock your AI assistant.</p>
+          </header>
+
+          <form id="captcha-form" class="form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="captcha-answer">PIN</label>
+              <input
+                class="form-input pin-input"
+                type="text"
+                id="captcha-answer"
+                inputmode="numeric"
+                pattern="[0-9]{4}"
+                autocomplete="off"
+                maxlength="4"
+                placeholder="••••"
+                required
+              />
+            </div>
+
+            <p id="captcha-message" class="form-message" role="alert"></p>
+
+            <button type="submit" class="btn btn-gradient btn-block">Unlock</button>
+          </form>
+
+          <footer class="auth-footer">
+            <p>Local session · 4-digit PIN</p>
+          </footer>
+        </div>
+      </section>
+
+      <aside class="auth-visual">
+        <div id="captcha-image" class="auth-visual-bg"></div>
+        <div class="auth-visual-overlay">
+          <span class="hero-badge">POWERED BY NÍCOLAS.COUTO.AI</span>
+          <h2>Your AI,<br />at your fingertips.</h2>
+          <p>Conversations, files, and ideas — all in one place.</p>
+          <ul class="hero-features">
+            <li>
+              <span class="feature-dot" id="feat-bolt"></span>
+              Lightning-fast responses
+            </li>
+            <li>
+              <span class="feature-dot" id="feat-upload"></span>
+              Upload files &amp; images
+            </li>
+            <li>
+              <span class="feature-dot" id="feat-shield"></span>
+              Private by design
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <!-- MAIN APP -->
+    <main id="app-view" class="chat-app hidden">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-icon" id="brand-icon"></span>
+          <div class="brand-text">
+            <span class="brand-name">Nícolas<span>.couto.ai</span></span>
+            <span class="brand-sub">AI Assistant</span>
+          </div>
+          <button id="toggle-sidebar-btn" class="icon-btn brand-collapse-btn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">
+            <span id="icon-sidebar-collapse"></span>
+          </button>
+        </div>
+
+        <div class="sidebar-header">
+          <h2>Chats</h2>
+          <button id="new-chat-btn" class="new-chat-btn" type="button">
+            <span id="icon-plus"></span>
+            New
+          </button>
+        </div>
+
+        <ul id="chat-list" class="chat-list"></ul>
+
+        <div class="sidebar-footer">
+          <button id="settings-btn" class="btn btn-ghost" type="button">
+            <span id="icon-settings"></span>
+            Settings
+          </button>
+          <button id="lock-btn" class="btn btn-ghost" type="button">
+            <span id="icon-lock"></span>
+            Lock
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CHAT -->
+      <section class="chat-main">
+        <header class="chat-header">
+          <div class="chat-header-title">
+            <button id="open-sidebar-btn" class="icon-btn sidebar-expand-btn hidden" type="button" aria-label="Expand sidebar" title="Expand sidebar">
+              <span id="icon-sidebar-expand"></span>
+            </button>
+            <span class="status-dot"></span>
+            <h1 id="chat-title">New Chat</h1>
+          </div>
+          <span id="model-badge" class="badge">Not configured</span>
+        </header>
+
+        <div id="messages" class="messages" aria-live="polite"></div>
+
+        <form id="chat-form" class="chat-composer">
+          <div class="composer-box">
+            <div id="pending-attachments" class="pending-attachments hidden"></div>
+
+            <div class="composer-row">
+              <button
+                type="button"
+                id="attach-btn"
+                class="attach-btn"
+                aria-label="Attach files"
+                title="Attach files (or paste large text / drag files here)"
+              ></button>
+
+              <textarea
+                id="chat-input"
+                class="chat-input"
+                rows="1"
+                placeholder="Message Nícolas.couto.ai... (Enter to send, Shift+Enter for new line)"
+              ></textarea>
+
+              <button id="send-btn" type="submit" class="btn btn-gradient send-btn" aria-label="Send">
+                <span id="icon-send"></span>
+              </button>
+
+              <button id="stop-btn" type="button" class="btn btn-ghost stop-btn hidden">
+                <span id="icon-stop"></span>
+                Stop
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" id="modal-backdrop"></div>
+      <section class="modal-card card">
+        <header class="modal-header">
+          <h2>API Settings</h2>
+          <button id="close-settings-btn" type="button" class="icon-btn" aria-label="Close"></button>
+        </header>
+
+        <div class="preset-row">
+          <span class="preset-label">Presets:</span>
+          <button type="button" class="btn btn-ghost btn-sm" data-preset="openai">OpenAI</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-preset="openrouter">OpenRouter</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-preset="groq">Groq</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-preset="ollama">Ollama</button>
+        </div>
+
+        <form id="settings-form" class="form">
+          <div class="form-group">
+            <label class="form-label" for="base-url">Base URL</label>
+            <input
+              class="form-input"
+              type="text"
+              id="base-url"
+              placeholder="https://api.openai.com/v1"
+              required
+            />
+            <small class="hint">Any OpenAI-compatible endpoint.</small>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="api-key">API Key</label>
+            <input
+              class="form-input"
+              type="password"
+              id="api-key"
+              placeholder="sk-..."
+              autocomplete="off"
+            />
+            <small class="hint">Stored locally. For Ollama, any value works.</small>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="model">Model</label>
+            <input class="form-input" type="text" id="model" placeholder="gpt-4o-mini" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="system-prompt">System Prompt (optional)</label>
+            <textarea
+              class="form-input"
+              id="system-prompt"
+              rows="2"
+              placeholder="You are Nícolas.couto.ai, a helpful AI assistant."
+            ></textarea>
+          </div>
+
+          <p id="settings-message" class="form-message" role="alert"></p>
+
+          <div class="modal-actions">
+            <button type="button" id="cancel-settings-btn" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-gradient">Save</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>

@@ -1,0 +1,849 @@
+// ---------- Assets (src/assets/) ----------
+// Ajuste os nomes/extensões conforme os arquivos que estão na sua pasta src/assets
+const ASSETS = {
+  icon: 'assets/cpu-ai.svg',    // ex: icon.png, icon.jpg, icone.png...
+  image: 'assets/auth-aside.webp',  // ex: image.png, image.jpg, imagem.png...
+};
+
+// ---------- SVG Icons ----------
+const ICONS = {
+  brand: `<img src="${ASSETS.icon}" alt="Nícolas.couto.ai" class="brand-img" draggable="false" />`,
+  plus: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`,
+  panel: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>`,
+  panelOpen: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M13 8h4"/></svg>`,
+  settings: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  lock: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  x: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+  refresh: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>`,
+  paperclip: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`,
+  send: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`,
+  stop: `<svg class="icon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>`,
+  file: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>`,
+  bolt: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+  upload: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>`,
+  shield: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>`,
+  imageHero: `<img class="auth-image-img" src="assets/auth-aside.webp" alt="">`,
+};
+
+// ---------- Inject static icons ----------
+document.getElementById('auth-brand-icon').innerHTML = ICONS.brand;
+document.getElementById('brand-icon').innerHTML = ICONS.brand;
+document.getElementById('icon-plus').innerHTML = ICONS.plus;
+document.getElementById('icon-sidebar-collapse').innerHTML = ICONS.panel;
+document.getElementById('icon-sidebar-expand').innerHTML = ICONS.panelOpen;
+document.getElementById('icon-settings').innerHTML = ICONS.settings;
+document.getElementById('icon-lock').innerHTML = ICONS.lock;
+document.getElementById('icon-send').innerHTML = ICONS.send;
+document.getElementById('icon-stop').innerHTML = ICONS.stop;
+document.getElementById('attach-btn').innerHTML = ICONS.paperclip;
+document.getElementById('close-settings-btn').innerHTML = ICONS.x;
+const captchaRefresh = document.getElementById('captcha-refresh');
+if (captchaRefresh) captchaRefresh.innerHTML = ICONS.refresh;
+
+// Hero do captcha (tela cheia)
+const captchaImage = document.getElementById('captcha-image');
+if (captchaImage) captchaImage.innerHTML = ICONS.imageHero;
+const featBolt = document.getElementById('feat-bolt');
+if (featBolt) featBolt.innerHTML = ICONS.bolt;
+const featUpload = document.getElementById('feat-upload');
+if (featUpload) featUpload.innerHTML = ICONS.upload;
+const featShield = document.getElementById('feat-shield');
+if (featShield) featShield.innerHTML = ICONS.shield;
+
+// ---------- Refs ----------
+const authView = document.getElementById('auth-view');
+const appView = document.getElementById('app-view');
+
+const captchaForm = document.getElementById('captcha-form');
+const captchaAnswer = document.getElementById('captcha-answer');
+const captchaMessage = document.getElementById('captcha-message');
+
+const chatList = document.getElementById('chat-list');
+const newChatBtn = document.getElementById('new-chat-btn');
+const settingsBtn = document.getElementById('settings-btn');
+const lockBtn = document.getElementById('lock-btn');
+const chatTitle = document.getElementById('chat-title');
+const modelBadge = document.getElementById('model-badge');
+const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
+const openSidebarBtn = document.getElementById('open-sidebar-btn');
+
+const messagesEl = document.getElementById('messages');
+const chatForm = document.getElementById('chat-form');
+const chatInput = document.getElementById('chat-input');
+const sendBtn = document.getElementById('send-btn');
+const stopBtn = document.getElementById('stop-btn');
+const attachBtn = document.getElementById('attach-btn');
+const pendingAttachmentsEl = document.getElementById('pending-attachments');
+
+const settingsModal = document.getElementById('settings-modal');
+const modalBackdrop = document.getElementById('modal-backdrop');
+const closeSettingsBtn = document.getElementById('close-settings-btn');
+const cancelSettingsBtn = document.getElementById('cancel-settings-btn');
+const settingsForm = document.getElementById('settings-form');
+const settingsMessage = document.getElementById('settings-message');
+const baseUrlInput = document.getElementById('base-url');
+const apiKeyInput = document.getElementById('api-key');
+const modelInput = document.getElementById('model');
+const systemPromptInput = document.getElementById('system-prompt');
+
+// ---------- State ----------
+const state = {
+  chats: [],
+  activeId: null,
+  isGenerating: false,
+  currentRequestId: null,
+  pendingAttachments: [],
+};
+
+const PASTE_THRESHOLD = 5000;
+
+const PRESETS = {
+  openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+  openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: 'openai/gpt-4o-mini' },
+  groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-20b' },
+  ollama: { baseUrl: 'http://localhost:11434/v1', model: 'llama3.2' },
+};
+
+const QUICK_PROMPTS = [
+  'Explain how neural networks work in simple terms',
+  'Summarize the file I attach',
+  'Help me debug a piece of code',
+  'Brainstorm ideas for my next project',
+];
+
+// ---------- Helpers ----------
+function uuid() {
+  if (crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function makePastedName(text) {
+  const firstLine = (text.trim().split('\n')[0] || 'pasted-text')
+    .replace(/[^\w\s\-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .slice(0, 30);
+  return `${firstLine || 'pasted-text'}.txt`;
+}
+
+function getActiveChat() {
+  return state.chats.find((c) => c.id === state.activeId) || null;
+}
+
+function showView(view) {
+  const isApp = view === 'app';
+  authView.classList.toggle('hidden', isApp);
+  appView.classList.toggle('hidden', !isApp);
+}
+
+// ---------- Sidebar toggle ----------
+function setSidebarCollapsed(collapsed) {
+  const sidebar = appView.querySelector('.sidebar');
+  if (!sidebar) return;
+  sidebar.classList.toggle('collapsed', collapsed);
+  appView.classList.toggle('sidebar-collapsed', collapsed);
+  if (openSidebarBtn) openSidebarBtn.classList.toggle('hidden', !collapsed);
+  toggleSidebarBtn?.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+  localStorage.setItem('ui_sidebarCollapsed', collapsed ? '1' : '0');
+}
+
+if (toggleSidebarBtn) {
+  toggleSidebarBtn.addEventListener('click', () => setSidebarCollapsed(true));
+}
+
+if (openSidebarBtn) {
+  openSidebarBtn.addEventListener('click', () => setSidebarCollapsed(false));
+}
+
+// Restaura estado persistido ao entrar no app
+function restoreSidebarState() {
+  setSidebarCollapsed(localStorage.getItem('ui_sidebarCollapsed') === '1');
+}
+
+// ---------- Auto-title por categoria ----------
+const CATEGORY_RULES = [
+  { label: 'Pergunta de matemática', re: /(\d+|[+\-*/=÷x]|equa|fórmula|formula|cálcul|calcul|álg|álgeb|algeb|soma|subtra|mult|divis|integra|deriva)/i },
+  { label: 'Ajuda de código', re: /(codigo|código|code|debug|função|funcao|function|script|api|json|html|css|javascript|python|typescript|erro|error|bug|compil)/i },
+  { label: 'Escrita criativa', re: /(poem|poe|história|historia|story|roteiro|script|redija|texto|escreva|crie|ideia|imagestorm|copywrit)/i },
+  { label: 'Tradução', re: /(tradu|traduz|traduzir|translate|english|inglês|ingres|espanhol|francês|francais|portugu|alemão|alemao)/i },
+  { label: 'Resumo / análise', re: /(resum|summar|analis|analyz|expliqu|explain|compar|compil|aponte|identific)/i },
+];
+
+function categorizePrompt(text) {
+  if (!text) return 'Novo chat';
+  for (const rule of CATEGORY_RULES) {
+    if (rule.re.test(text)) return rule.label;
+  }
+  return 'Conversa geral';
+}
+
+function chatDisplayName(chat, index) {
+  const label = chat.title || 'Novo chat';
+  return `${index + 1}: ${label}`;
+}
+
+// ---------- PIN ----------
+const PIN = '0000'; // PIN padrão local; use getPin() para validar
+function getPin() {
+  return localStorage.getItem('ai_pin') || PIN;
+}
+
+function generateCaptcha() {
+  captchaAnswer.value = '';
+  captchaMessage.textContent = '';
+}
+
+captchaForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const answer = captchaAnswer.value.trim();
+
+  if (answer.length < 4) {
+    captchaMessage.textContent = 'Enter the 4-digit PIN.';
+    return;
+  }
+
+  if (answer !== getPin()) {
+    captchaMessage.textContent = 'Wrong PIN. Try again.';
+    return;
+  }
+
+  enterApp();
+});
+
+async function enterApp() {
+  showView('app');
+  await loadChatsFromDisk();
+
+  if (!getActiveChat()) {
+    if (state.chats.length > 0) {
+      state.activeId = state.chats[0].id;
+    } else {
+      const chat = {
+        id: uuid(),
+        title: 'New Chat',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        messages: [],
+      };
+      state.chats.push(chat);
+      state.activeId = chat.id;
+      await persistChatsNow();
+    }
+  }
+
+  renderSidebar();
+  renderActiveChat();
+  renderPendingAttachments();
+  updateModelBadge();
+  restoreSidebarState();
+
+  if (!getSettings().baseUrl || !getSettings().model) {
+    openSettings();
+  }
+
+  chatInput.focus();
+}
+
+// ---------- Window Controls (Barra de Título) ----------
+/* Funções da barra customizada:
+   - Close (vermelho): Fecha a aplicação
+   - Minimize (amarelo): Minimiza a janela na barra da OS
+   - Maximize (verde): Alterna entre tela cheia vs restaurar
+*/
+
+document.getElementById('titlebar-close')?.addEventListener('click', () => {
+  window.win.close();
+});
+
+document.getElementById('titlebar-minimize')?.addEventListener('click', () => {
+  window.win.minimize();
+});
+
+document.getElementById('titlebar-maximize')?.addEventListener('click', () => {
+  window.win.toggleMaximize();
+});
+
+// ---------- Settings ----------
+function getSettings() {
+  return {
+    baseUrl: localStorage.getItem('ai_baseUrl') || '',
+    apiKey: localStorage.getItem('ai_apiKey') || '',
+    model: localStorage.getItem('ai_model') || '',
+    systemPrompt: localStorage.getItem('ai_systemPrompt') || '',
+  };
+}
+
+function saveSettings(s) {
+  localStorage.setItem('ai_baseUrl', s.baseUrl || '');
+  localStorage.setItem('ai_apiKey', s.apiKey || '');
+  localStorage.setItem('ai_model', s.model || '');
+  localStorage.setItem('ai_systemPrompt', s.systemPrompt || '');
+  updateModelBadge();
+}
+
+function updateModelBadge() {
+  const { model, baseUrl } = getSettings();
+  modelBadge.textContent = model && baseUrl ? model : 'Not configured';
+  modelBadge.classList.toggle('badge-warn', !(model && baseUrl));
+}
+
+function openSettings() {
+  const s = getSettings();
+  baseUrlInput.value = s.baseUrl;
+  apiKeyInput.value = s.apiKey;
+  modelInput.value = s.model;
+  systemPromptInput.value = s.systemPrompt;
+  settingsMessage.textContent = '';
+  settingsModal.classList.remove('hidden');
+}
+
+function closeSettings() {
+  settingsModal.classList.add('hidden');
+}
+
+settingsBtn.addEventListener('click', openSettings);
+closeSettingsBtn.addEventListener('click', closeSettings);
+cancelSettingsBtn.addEventListener('click', closeSettings);
+modalBackdrop.addEventListener('click', closeSettings);
+
+document.querySelectorAll('[data-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[btn.dataset.preset];
+    if (!p) return;
+    baseUrlInput.value = p.baseUrl;
+    modelInput.value = p.model;
+  });
+});
+
+settingsForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const baseUrl = baseUrlInput.value.trim();
+  const apiKey = apiKeyInput.value.trim();
+  const model = modelInput.value.trim();
+  const systemPrompt = systemPromptInput.value.trim();
+
+  if (!baseUrl) return (settingsMessage.textContent = 'Base URL is required.');
+  if (!model) return (settingsMessage.textContent = 'Model is required.');
+
+  saveSettings({ baseUrl, apiKey, model, systemPrompt });
+  closeSettings();
+});
+
+// ---------- Lock ----------
+lockBtn.addEventListener('click', () => {
+  if (state.isGenerating) return;
+  showView('auth');
+  generateCaptcha();
+  captchaAnswer.focus();
+});
+
+// ---------- Persistence ----------
+async function loadChatsFromDisk() {
+  try {
+    const data = await window.chats.load();
+    state.chats = data.chats || [];
+    state.activeId = data.activeId || null;
+  } catch (err) {
+    console.error(err);
+    state.chats = [];
+    state.activeId = null;
+  }
+}
+
+let saveTimer = null;
+function persistChats() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await window.chats.save({ activeId: state.activeId, chats: state.chats });
+    } catch (err) {
+      console.error(err);
+    }
+  }, 300);
+}
+
+async function persistChatsNow() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  try {
+    await window.chats.save({ activeId: state.activeId, chats: state.chats });
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// ---------- Sidebar ----------
+function renderSidebar() {
+  chatList.innerHTML = '';
+
+  if (state.chats.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'chat-list-empty';
+    empty.textContent = 'No chats yet';
+    chatList.appendChild(empty);
+    return;
+  }
+
+  const sorted = [...state.chats].sort((a, b) => {
+    const ta = new Date(a.updatedAt || 0).getTime();
+    const tb = new Date(b.updatedAt || 0).getTime();
+    return tb - ta;
+  });
+
+  for (let i = 0; i < sorted.length; i++) {
+    const chat = sorted[i];
+    const li = document.createElement('li');
+    li.className = 'chat-item' + (chat.id === state.activeId ? ' active' : '');
+
+    const titleEl = document.createElement('span');
+    titleEl.className = 'chat-item-title';
+    titleEl.textContent = chatDisplayName(chat, i);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'chat-item-delete';
+    delBtn.innerHTML = ICONS.x;
+    delBtn.setAttribute('aria-label', 'Delete chat');
+    delBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleDeleteChat(chat.id);
+    });
+
+    li.append(titleEl, delBtn);
+    li.addEventListener('click', () => {
+      if (state.isGenerating) return;
+      if (state.activeId === chat.id) return;
+      switchChat(chat.id);
+    });
+
+    chatList.appendChild(li);
+  }
+}
+
+async function handleDeleteChat(id) {
+  if (state.isGenerating) return;
+  const wasActive = state.activeId === id;
+  state.chats = state.chats.filter((c) => c.id !== id);
+
+  if (wasActive) {
+    if (state.chats.length === 0) {
+      await createNewChat();
+      return;
+    }
+    state.activeId = state.chats[0].id;
+  }
+
+  await persistChatsNow();
+  renderSidebar();
+  renderActiveChat();
+}
+
+function switchChat(id) {
+  state.activeId = id;
+  state.pendingAttachments = [];
+  renderPendingAttachments();
+  renderSidebar();
+  renderActiveChat();
+  persistChats();
+}
+
+async function createNewChat() {
+  const chat = {
+    id: uuid(),
+    title: 'New Chat',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    messages: [],
+  };
+  state.chats.unshift(chat);
+  state.activeId = chat.id;
+  state.pendingAttachments = [];
+  renderPendingAttachments();
+  await persistChatsNow();
+  renderSidebar();
+  renderActiveChat();
+  chatInput.focus();
+}
+
+newChatBtn.addEventListener('click', () => {
+  if (state.isGenerating) return;
+  createNewChat();
+});
+
+// ---------- Attachments ----------
+function addPendingAttachment(meta) {
+  if (!meta || !meta.id) return;
+  state.pendingAttachments.push({
+    id: meta.id,
+    name: meta.name || 'file',
+    size: meta.size || 0,
+    ext: meta.ext || '',
+  });
+  renderPendingAttachments();
+}
+
+function renderPendingAttachments() {
+  if (state.pendingAttachments.length === 0) {
+    pendingAttachmentsEl.classList.add('hidden');
+    pendingAttachmentsEl.innerHTML = '';
+    return;
+  }
+
+  pendingAttachmentsEl.classList.remove('hidden');
+  pendingAttachmentsEl.innerHTML = '';
+
+  for (const att of state.pendingAttachments) {
+    const chip = document.createElement('div');
+    chip.className = 'attachment-chip';
+
+    const icon = document.createElement('span');
+    icon.className = 'attachment-icon';
+    icon.innerHTML = ICONS.file;
+
+    const nameEl = document.createElement('span');
+    nameEl.className = 'attachment-name';
+    nameEl.textContent = att.name;
+    nameEl.title = att.name;
+
+    const sizeEl = document.createElement('span');
+    sizeEl.className = 'attachment-size';
+    sizeEl.textContent = formatBytes(att.size);
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'attachment-remove';
+    remove.innerHTML = ICONS.x;
+    remove.setAttribute('aria-label', 'Remove attachment');
+    remove.addEventListener('click', () => {
+      state.pendingAttachments = state.pendingAttachments.filter((a) => a.id !== att.id);
+      renderPendingAttachments();
+    });
+
+    chip.append(icon, nameEl, sizeEl, remove);
+    pendingAttachmentsEl.appendChild(chip);
+  }
+}
+
+attachBtn.addEventListener('click', async () => {
+  if (state.isGenerating) return;
+  try {
+    const files = await window.attachments.pick();
+    for (const f of files) addPendingAttachment(f);
+  } catch (err) {
+    console.error('Failed to pick files:', err);
+  }
+});
+
+chatInput.addEventListener('paste', async (event) => {
+  if (state.isGenerating) return;
+  const cd = event.clipboardData || window.clipboardData;
+  const text = cd ? cd.getData('text') : '';
+  if (!text || text.length <= PASTE_THRESHOLD) return;
+
+  event.preventDefault();
+  try {
+    const name = makePastedName(text);
+    const meta = await window.attachments.saveText(text, name);
+    if (meta) addPendingAttachment(meta);
+  } catch (err) {
+    console.error('Failed to save pasted text:', err);
+  }
+});
+
+['dragover', 'dragenter'].forEach((ev) => {
+  chatForm.addEventListener(ev, (e) => {
+    if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) {
+      e.preventDefault();
+      chatForm.classList.add('drag-over');
+    }
+  });
+});
+
+chatForm.addEventListener('dragleave', (e) => {
+  if (!chatForm.contains(e.relatedTarget)) {
+    chatForm.classList.remove('drag-over');
+  }
+});
+
+chatForm.addEventListener('drop', async (e) => {
+  e.preventDefault();
+  chatForm.classList.remove('drag-over');
+  if (state.isGenerating) return;
+
+  const files = Array.from(e.dataTransfer?.files || []);
+  if (files.length === 0) return;
+
+  for (const file of files) {
+    try {
+      const filePath = window.attachments.getPathForFile(file);
+      if (filePath) {
+        const metas = await window.attachments.attachPaths([filePath]);
+        for (const m of metas) addPendingAttachment(m);
+      } else if (
+        file.size <= 5 * 1024 * 1024 &&
+        (file.type.startsWith('text/') ||
+          /\.(txt|md|json|js|ts|py|css|html|xml|ya?ml)$/i.test(file.name))
+      ) {
+        const text = await file.text();
+        const meta = await window.attachments.saveText(text, file.name);
+        if (meta) addPendingAttachment(meta);
+      }
+    } catch (err) {
+      console.error('Failed to drop attach:', file.name, err);
+    }
+  }
+});
+
+// ---------- Chat rendering ----------
+function renderActiveChat() {
+  const chat = getActiveChat();
+  const idx = state.chats.findIndex((c) => c.id === state.activeId);
+  chatTitle.textContent = chat ? chatDisplayName(chat, idx) : 'New Chat';
+  renderMessages();
+}
+
+function createAttachmentChipReadonly(att) {
+  const chip = document.createElement('div');
+  chip.className = 'attachment-chip attachment-chip--readonly';
+
+  const icon = document.createElement('span');
+  icon.className = 'attachment-icon';
+  icon.innerHTML = ICONS.file;
+
+  const nameEl = document.createElement('span');
+  nameEl.className = 'attachment-name';
+  nameEl.textContent = att.name || 'file';
+
+  chip.append(icon, nameEl);
+  return chip;
+}
+
+function createMessageEl(role, content = '', attachments = []) {
+  const wrapper = document.createElement('div');
+  wrapper.className = `message message-${role}`;
+
+  if (role === 'assistant') {
+    const avatar = document.createElement('div');
+    avatar.className = 'assistant-avatar';
+    avatar.innerHTML = ICONS.brand;
+    wrapper.appendChild(avatar);
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = 'message-bubble';
+
+  if (attachments && attachments.length > 0) {
+    const attList = document.createElement('div');
+    attList.className = 'message-attachments';
+    for (const att of attachments) {
+      attList.appendChild(createAttachmentChipReadonly(att));
+    }
+    bubble.appendChild(attList);
+  }
+
+  const textEl = document.createElement('div');
+  textEl.className = 'message-text';
+  textEl.textContent = content || '';
+  bubble.appendChild(textEl);
+
+  wrapper.appendChild(bubble);
+  return { wrapper, bubble, textEl };
+}
+
+function renderMessages() {
+  const chat = getActiveChat();
+  const messages = chat?.messages || [];
+  messagesEl.innerHTML = '';
+
+  // Chat vazio fica limpo, sem nada no meio
+  if (messages.length === 0) return;
+
+  for (const msg of messages) {
+    const { wrapper } = createMessageEl(msg.role, msg.content, msg.attachments);
+    messagesEl.appendChild(wrapper);
+  }
+  scrollToBottom();
+}
+
+function appendMessageEl(role, content = '', attachments = []) {
+  const hero = messagesEl.querySelector('.chat-hero');
+  if (hero) hero.remove();
+
+  const parts = createMessageEl(role, content, attachments);
+  messagesEl.appendChild(parts.wrapper);
+  scrollToBottom();
+  return parts;
+}
+
+function scrollToBottom() {
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+// ---------- Streaming ----------
+window.chat.onStream(({ requestId, delta }) => {
+  if (requestId !== state.currentRequestId) return;
+  const chat = getActiveChat();
+  if (!chat) return;
+
+  const last = chat.messages[chat.messages.length - 1];
+  if (!last || last.role !== 'assistant') return;
+
+  last.content += delta;
+
+  const bubbles = messagesEl.querySelectorAll('.message-assistant .message-bubble');
+  const currentBubble = bubbles[bubbles.length - 1];
+  if (currentBubble) {
+    const textEl = currentBubble.querySelector('.message-text');
+    if (textEl) {
+      textEl.textContent = last.content;
+      scrollToBottom();
+    }
+  }
+});
+
+function setGenerating(generating) {
+  state.isGenerating = generating;
+  sendBtn.disabled = generating;
+  sendBtn.classList.toggle('hidden', generating);
+  stopBtn.classList.toggle('hidden', !generating);
+  chatInput.disabled = generating;
+  newChatBtn.disabled = generating;
+  attachBtn.disabled = generating;
+}
+
+function autoTitleFromChat(chat) {
+  if (!chat || chat.title !== 'New Chat') return;
+  const firstUser = chat.messages.find((m) => m.role === 'user');
+  if (firstUser) {
+    const text = (firstUser.content || '').trim().replace(/\s+/g, ' ');
+    const label = text || firstUser.attachments?.[0]?.name || '';
+    if (label) {
+      // Define a categoria a partir do primeiro prompt
+      const category = categorizePrompt(label);
+      chat.title = category;
+      const idx = state.chats.findIndex((c) => c.id === chat.id);
+      chatTitle.textContent = chatDisplayName(chat, idx);
+    }
+  }
+}
+
+// ---------- Send ----------
+chatForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (state.isGenerating) return;
+
+  const text = chatInput.value.trim();
+  const pending = [...state.pendingAttachments];
+  if (!text && pending.length === 0) return;
+
+  const settings = getSettings();
+  if (!settings.baseUrl || !settings.model) {
+    openSettings();
+    return;
+  }
+
+  const chat = getActiveChat();
+  if (!chat) return;
+
+  const attachmentsForMessage = pending.map((a) => ({
+    id: a.id,
+    name: a.name,
+    size: a.size,
+    ext: a.ext,
+  }));
+
+  chat.messages.push({
+    role: 'user',
+    content: text,
+    attachments: attachmentsForMessage,
+  });
+  appendMessageEl('user', text, attachmentsForMessage);
+
+  chatInput.value = '';
+  chatInput.style.height = 'auto';
+  state.pendingAttachments = [];
+  renderPendingAttachments();
+
+  chat.messages.push({ role: 'assistant', content: '' });
+  const { bubble: assistantBubble, textEl: assistantText } = appendMessageEl('assistant', '');
+  assistantBubble.classList.add('is-streaming');
+
+  const requestId = uuid();
+  state.currentRequestId = requestId;
+  setGenerating(true);
+
+  try {
+    const payloadMessages = chat.messages.slice(0, -1);
+    const result = await window.chat.send({
+      requestId,
+      messages: payloadMessages,
+      config: settings,
+    });
+
+    const last = chat.messages[chat.messages.length - 1];
+
+    if (result.aborted) {
+      if (!last.content) last.content = '(stopped)';
+      assistantText.textContent = last.content;
+    } else if (!result.ok) {
+      last.content = `Error: ${result.error}`;
+      assistantText.textContent = last.content;
+      assistantBubble.classList.add('message-error');
+    } else {
+      if (!last.content) last.content = result.content || '';
+      assistantText.textContent = last.content;
+    }
+
+    chat.updatedAt = new Date().toISOString();
+    autoTitleFromChat(chat);
+    renderSidebar();
+    await persistChatsNow();
+  } catch (err) {
+    const last = chat.messages[chat.messages.length - 1];
+    last.content = `Error: ${err.message || 'Unexpected error'}`;
+    assistantText.textContent = last.content;
+    assistantBubble.classList.add('message-error');
+  } finally {
+    assistantBubble.classList.remove('is-streaming');
+    state.currentRequestId = null;
+    setGenerating(false);
+    chatInput.focus();
+  }
+});
+
+stopBtn.addEventListener('click', async () => {
+  if (state.currentRequestId) {
+    await window.chat.cancel(state.currentRequestId);
+  }
+});
+
+chatInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    chatForm.requestSubmit();
+  }
+});
+
+chatInput.addEventListener('input', () => {
+  chatInput.style.height = 'auto';
+  chatInput.style.height = Math.min(chatInput.scrollHeight, 160) + 'px';
+});
+
+
+
+// ---------- Init (mostra tela de PIN primeiro) ----------
+generateCaptcha();
+showView('auth');
+captchaAnswer.focus();

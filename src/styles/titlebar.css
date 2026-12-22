@@ -1,0 +1,194 @@
+/* Custom macOS-style titlebar - UI refinada */
+
+:root {
+  --titlebar-height: 38px;
+  --titlebar-bg: rgba(20, 16, 34, 0.85);
+  --titlebar-border: rgba(46, 38, 74, 0.4);
+  --titlebar-glass-blur: 20px;
+  --titlebar-glass-sat: 140%;
+  --titlebar-text-glow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.titlebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--titlebar-height);
+  background: var(--titlebar-bg);
+  backdrop-filter: blur(var(--titlebar-glass-blur)) saturate(var(--titlebar-glass-sat));
+  -webkit-backdrop-filter: blur(var(--titlebar-glass-blur)) saturate(var(--titlebar-glass-sat));
+  border-bottom: 1px solid var(--titlebar-border);
+  -webkit-app-region: drag;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  z-index: 9999;
+  -webkit-font-smoothing: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  font-synthesis: never;
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: #f1eeff;
+  text-rendering: optimizeLegibility;
+}
+
+/* Container de bolinhas à esquerda */
+.titlebar .titlebar-controls {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  -webkit-app-region: no-drag;
+}
+
+/* Título exatamente no centro da barra */
+.titlebar .titlebar-title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  text-align: center;
+}
+
+.titlebar .titlebar-text {
+  text-shadow: var(--titlebar-text-glow);
+  font-weight: 400;
+}
+
+/* Bolinhas estilo macOS - cores sólidas */
+.window-control {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  margin: 0;
+  border-radius: 999px;
+  border: none;
+  position: relative;
+  cursor: pointer;
+  font-size: 0;
+  line-height: 1;
+  transition: filter 0.12s ease, transform 0.12s ease;
+  -webkit-app-region: no-drag;
+}
+
+/* Cores sólidas (aparecem sempre, como no macOS) */
+.window-control.close {
+  background: #ff5f57;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.15);
+}
+
+.window-control.minimize {
+  background: #febc2e;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.15);
+}
+
+.window-control.maximize {
+  background: #28c840;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.15);
+}
+
+/* Hover: escurece levemente */
+.window-control:hover {
+  filter: brightness(0.85);
+}
+
+.window-control:active {
+  filter: brightness(0.7);
+  transform: scale(0.92);
+}
+
+/* Tooltips (só no hover, texto escuro no meio da bolinha) */
+.window-control::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  font-weight: 800;
+}
+
+.window-control:hover::after {
+  display: block;
+}
+
+/* Símbolos */
+.window-control.close:hover::after {
+  content: '✕';
+  font-size: 8px;
+  letter-spacing: -0.5px;
+}
+
+.window-control.minimize:hover::after {
+  content: '–';
+  font-size: 10px;
+}
+
+.window-control.maximize:hover::after {
+  content: '⊕';
+  font-size: 9px;
+}
+
+/* Estado restore (quando janela está maximizada) */
+.window-control.maximize.restore::after {
+  content: '⊞';
+}
+
+.window-control.maximize.restore:hover::after {
+  content: '⊞';
+}
+
+/* Efeitos hover na barra inteira */
+.titlebar:hover {
+  background: rgba(20, 16, 34, 0.92);
+  border-bottom-color: rgba(46, 38, 74, 0.55);
+}
+
+/* Modalidade focus na barra (movimento de teclado) */
+.titlebar:focus-within {
+  background: rgba(20, 16, 34, 0.94);
+  border-bottom-color: rgba(46, 38, 74, 0.65);
+}
+
+/* Desktop adjustments */
+@media (min-width: 1024px) {
+  .titlebar .titlebar-text {
+    font-weight: 500;
+  }
+}
+
+/* Mobile adjustments */
+@media (max-width: 767px) {
+  .titlebar {
+    height: 36px;
+  }
+
+  .titlebar .titlebar-controls {
+    left: 8px;
+    gap: 7px;
+  }
+
+  .titlebar .titlebar-text {
+    font-size: 12px;
+    font-weight: 400;
+    max-width: 60vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .window-control {
+    width: 11px;
+    height: 11px;
+  }
+}
