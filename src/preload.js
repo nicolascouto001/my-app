@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
+//console.log('[Preload] Loading preload script...');
+
 // ---------- APIs do app (chat, persistência, anexos) ----------
 contextBridge.exposeInMainWorld('chats', {
   load: () => ipcRenderer.invoke('chats:load'),
@@ -30,8 +32,12 @@ contextBridge.exposeInMainWorld('attachments', {
 });
 
 // ---------- Controles da barra customizada ----------
-contextBridge.exposeInMainWorld('win', {
+const winAPI = {
   close: () => ipcRenderer.send('window:close'),
   minimize: () => ipcRenderer.send('window:minimize'),
   toggleMaximize: () => ipcRenderer.send('window:maximize'),
-});
+};
+
+contextBridge.exposeInMainWorld('win', winAPI);
+
+//console.log('[Preload] API exposed:', Object.keys(winAPI));

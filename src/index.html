@@ -181,65 +181,143 @@
       <div class="modal-backdrop" id="modal-backdrop"></div>
       <section class="modal-card card">
         <header class="modal-header">
-          <h2>API Settings</h2>
+          <h2>Settings</h2>
           <button id="close-settings-btn" type="button" class="icon-btn" aria-label="Close"></button>
         </header>
 
-        <div class="preset-row">
-          <span class="preset-label">Presets:</span>
-          <button type="button" class="btn btn-ghost btn-sm" data-preset="openai">OpenAI</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-preset="openrouter">OpenRouter</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-preset="groq">Groq</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-preset="ollama">Ollama</button>
+        <nav class="settings-tabs" role="tablist">
+          <button id="tab-api" class="settings-tab active" role="tab" aria-selected="true" data-tab="api">API</button>
+          <button id="tab-app" class="settings-tab" role="tab" aria-selected="false" data-tab="app">App</button>
+        </nav>
+
+        <div class="settings-panels">
+          <!-- API Panel -->
+          <div id="panel-api" class="settings-panel" role="tabpanel" aria-labelledby="tab-api">
+            <div class="preset-row">
+              <span class="preset-label">Presets:</span>
+              <button type="button" class="btn btn-ghost btn-sm" data-preset="openai">OpenAI</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-preset="openrouter">OpenRouter</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-preset="groq">Groq</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-preset="ollama">Ollama</button>
+            </div>
+
+            <form id="settings-form" class="form">
+              <div class="form-group">
+                <label class="form-label" for="base-url">Base URL</label>
+                <input
+                  class="form-input"
+                  type="text"
+                  id="base-url"
+                  placeholder="https://api.openai.com/v1"
+                  required
+                />
+                <small class="hint">Any OpenAI-compatible endpoint.</small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="api-key">API Key</label>
+                <input
+                  class="form-input"
+                  type="password"
+                  id="api-key"
+                  placeholder="sk-..."
+                  autocomplete="off"
+                />
+                <small class="hint">Stored locally. For Ollama, any value works.</small>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="model">Model</label>
+                <input class="form-input" type="text" id="model" placeholder="gpt-4o-mini" required />
+              </div>
+
+              <p id="settings-message" class="form-message" role="alert"></p>
+
+              <div class="modal-actions">
+                <button type="button" id="cancel-settings-btn" class="btn btn-ghost">Cancel</button>
+                <button type="submit" class="btn btn-gradient">Save</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- App Panel -->
+          <div id="panel-app" class="settings-panel hidden" role="tabpanel" aria-labelledby="tab-app">
+            <form id="app-settings-form" class="form">
+              <fieldset class="form-fieldset">
+                <legend class="form-legend">Security</legend>
+
+                <div class="form-group">
+                  <label class="form-label" for="app-pin">PIN (4 digits)</label>
+                  <input
+                    class="form-input pin-input"
+                    type="text"
+                    id="app-pin"
+                    inputmode="numeric"
+                    pattern="[0-9]{4}"
+                    maxlength="4"
+                    placeholder="••••"
+                    autocomplete="off"
+                  />
+                  <small class="hint">Leave empty to disable PIN lock.</small>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="app-pin-confirm">Confirm PIN</label>
+                  <input
+                    class="form-input pin-input"
+                    type="text"
+                    id="app-pin-confirm"
+                    inputmode="numeric"
+                    pattern="[0-9]{4}"
+                    maxlength="4"
+                    placeholder="••••"
+                    autocomplete="off"
+                  />
+                </div>
+
+                <p id="pin-message" class="form-message" role="alert"></p>
+              </fieldset>
+
+              <fieldset class="form-fieldset">
+                <legend class="form-legend">Appearance</legend>
+
+                <div class="form-group">
+                  <label class="form-label">Theme</label>
+                  <div class="theme-options" role="radiogroup" aria-label="Theme">
+                    <label class="theme-option">
+                      <input type="radio" name="theme" value="dark" checked />
+                      <span class="theme-option-card">
+                        <span class="theme-preview dark"></span>
+                        <span>Dark</span>
+                      </span>
+                    </label>
+                    <label class="theme-option">
+                      <input type="radio" name="theme" value="light" />
+                      <span class="theme-option-card">
+                        <span class="theme-preview light"></span>
+                        <span>Light</span>
+                      </span>
+                    </label>
+                    <label class="theme-option">
+                      <input type="radio" name="theme" value="amber" />
+                      <span class="theme-option-card">
+                        <span class="theme-preview amber"></span>
+                        <span>Amber</span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+              </fieldset>
+
+              <p id="app-settings-message" class="form-message" role="alert"></p>
+
+              <div class="modal-actions">
+                <button type="button" id="cancel-app-settings-btn" class="btn btn-ghost">Cancel</button>
+                <button type="submit" class="btn btn-gradient">Save</button>
+              </div>
+            </form>
+          </div>
         </div>
-
-        <form id="settings-form" class="form">
-          <div class="form-group">
-            <label class="form-label" for="base-url">Base URL</label>
-            <input
-              class="form-input"
-              type="text"
-              id="base-url"
-              placeholder="https://api.openai.com/v1"
-              required
-            />
-            <small class="hint">Any OpenAI-compatible endpoint.</small>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="api-key">API Key</label>
-            <input
-              class="form-input"
-              type="password"
-              id="api-key"
-              placeholder="sk-..."
-              autocomplete="off"
-            />
-            <small class="hint">Stored locally. For Ollama, any value works.</small>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="model">Model</label>
-            <input class="form-input" type="text" id="model" placeholder="gpt-4o-mini" required />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="system-prompt">System Prompt (optional)</label>
-            <textarea
-              class="form-input"
-              id="system-prompt"
-              rows="2"
-              placeholder="You are Nícolas.couto.ai, a helpful AI assistant."
-            ></textarea>
-          </div>
-
-          <p id="settings-message" class="form-message" role="alert"></p>
-
-          <div class="modal-actions">
-            <button type="button" id="cancel-settings-btn" class="btn btn-ghost">Cancel</button>
-            <button type="submit" class="btn btn-gradient">Save</button>
-          </div>
-        </form>
       </section>
     </div>
 

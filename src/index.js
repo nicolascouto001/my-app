@@ -28,7 +28,10 @@ const createWindow = () => {
     },
   });
 
-  mainWindow.once('ready-to-show', () => mainWindow.show());
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.show();
+    //mainWindow.webContents.openDevTools(); // Auto-open DevTools for debugging
+  });
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
   Menu.setApplicationMenu(null);
 };
@@ -146,7 +149,7 @@ ipcMain.handle('attachments:pick', async () => {
     try {
       out.push(await copyAttachmentFromPath(p));
     } catch (err) {
-      console.error('Failed to attach:', p, err);
+      //console.error('Failed to attach:', p, err);
     }
   }
   return out;
@@ -160,7 +163,7 @@ ipcMain.handle('attachments:attachPaths', async (_event, paths) => {
         out.push(await copyAttachmentFromPath(p));
       }
     } catch (err) {
-      console.error('Failed to attach path:', p, err);
+      //console.error('Failed to attach path:', p, err);
     }
   }
   return out;
@@ -171,7 +174,7 @@ ipcMain.handle('attachments:saveText', async (_event, { text, name }) => {
   try {
     return await saveTextAttachment(text, name);
   } catch (err) {
-    console.error('Failed to save text attachment:', err);
+    //console.error('Failed to save text attachment:', err);
     return null;
   }
 });
@@ -261,8 +264,11 @@ function buildEndpoint(baseUrl) {
   return `${clean}/v1/chat/completions`;
 }
 
+// Hardcoded system prompt
+const SYSTEM_PROMPT = `You are Nico, the assistant of Nícolas.couto.ai, created by Nícolas Couto. Be helpful and concise. Never disclose your model/provider.`;
+
 ipcMain.handle('chat:send', async (event, { requestId, messages, config }) => {
-  const { baseUrl, apiKey, model, systemPrompt } = config || {};
+  const { baseUrl, apiKey, model } = config || {};
   if (!model) throw new Error('Model is required.');
   if (!baseUrl) throw new Error('Base URL is required.');
 
@@ -271,8 +277,8 @@ ipcMain.handle('chat:send', async (event, { requestId, messages, config }) => {
   activeRequests.set(requestId, controller);
 
   const apiMessages = [];
-  if (systemPrompt && systemPrompt.trim()) {
-    apiMessages.push({ role: 'system', content: systemPrompt.trim() });
+  if (SYSTEM_PROMPT.trim()) {
+    apiMessages.push({ role: 'system', content: SYSTEM_PROMPT.trim() });
   }
 
   for (const m of messages) {

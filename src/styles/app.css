@@ -1074,6 +1074,139 @@ body {
   margin-top: var(--space-sm);
 }
 
+/* ---------- Settings Tabs ---------- */
+.settings-tabs {
+  display: flex;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-xs);
+}
+
+.settings-tab {
+  padding: var(--space-xs) var(--space-md);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  cursor: pointer;
+  transition: color var(--transition), background-color var(--transition);
+  position: relative;
+}
+
+.settings-tab:hover {
+  color: var(--color-text);
+  background-color: var(--color-surface-2);
+}
+
+.settings-tab.active {
+  color: var(--color-accent);
+}
+
+.settings-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-primary);
+  border-radius: 2px 2px 0 0;
+}
+
+.settings-panel.hidden {
+  display: none;
+}
+
+.form-fieldset {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.form-legend {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  padding: 0 var(--space-xs);
+  margin-bottom: var(--space-sm);
+}
+
+/* Theme Options */
+.theme-options {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.theme-option {
+  cursor: pointer;
+}
+
+.theme-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.theme-option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface-2);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.theme-option input:checked + .theme-option-card {
+  border-color: var(--color-accent);
+  background: var(--color-primary-soft);
+}
+
+.theme-preview {
+  width: 32px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+}
+
+.theme-preview.dark {
+  background: var(--color-bg);
+}
+
+.theme-preview.light {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.theme-preview.amber {
+  background: #1c1917;
+  border-color: #5a4f45;
+}
+
+.theme-option-card span:last-child {
+  font-size: 0.8rem;
+  color: var(--color-text);
+}
+
+/* PIN input in settings */
+#app-pin, #app-pin-confirm {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.5em;
+  -webkit-text-security: disc;
+}
+
 /* =========================================================
    (Estilos de título customizados movidos para styles/titlebar.css)
    ========================================================= */

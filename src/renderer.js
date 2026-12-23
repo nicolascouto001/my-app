@@ -42,7 +42,7 @@ if (captchaRefresh) captchaRefresh.innerHTML = ICONS.refresh;
 
 // Hero do captcha (tela cheia)
 const captchaImage = document.getElementById('captcha-image');
-if (captchaImage) captchaImage.innerHTML = ICONS.imageHero;
+//if (captchaImage) captchaImage.innerHTML = ICONS.imageHero;
 const featBolt = document.getElementById('feat-bolt');
 if (featBolt) featBolt.innerHTML = ICONS.bolt;
 const featUpload = document.getElementById('feat-upload');
@@ -57,6 +57,9 @@ const appView = document.getElementById('app-view');
 const captchaForm = document.getElementById('captcha-form');
 const captchaAnswer = document.getElementById('captcha-answer');
 const captchaMessage = document.getElementById('captcha-message');
+
+//console.log('DOM refs loaded:', { captchaForm: !!captchaForm, captchaAnswer: !!captchaAnswer, captchaMessage: !!captchaMessage });
+//console.log('window.win available:', !!window.win, window.win);
 
 const chatList = document.getElementById('chat-list');
 const newChatBtn = document.getElementById('new-chat-btn');
@@ -84,7 +87,18 @@ const settingsMessage = document.getElementById('settings-message');
 const baseUrlInput = document.getElementById('base-url');
 const apiKeyInput = document.getElementById('api-key');
 const modelInput = document.getElementById('model');
-const systemPromptInput = document.getElementById('system-prompt');
+
+// App settings refs
+const tabApi = document.getElementById('tab-api');
+const tabApp = document.getElementById('tab-app');
+const panelApi = document.getElementById('panel-api');
+const panelApp = document.getElementById('panel-app');
+const appSettingsForm = document.getElementById('app-settings-form');
+const appSettingsMessage = document.getElementById('app-settings-message');
+const cancelAppSettingsBtn = document.getElementById('cancel-app-settings-btn');
+const appPinInput = document.getElementById('app-pin');
+const appPinConfirmInput = document.getElementById('app-pin-confirm');
+const pinMessage = document.getElementById('pin-message');
 
 // ---------- State ----------
 const state = {
@@ -203,22 +217,31 @@ function generateCaptcha() {
   captchaMessage.textContent = '';
 }
 
-captchaForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const answer = captchaAnswer.value.trim();
+if (captchaForm) {
+  captchaForm.addEventListener('submit', (event) => {
+    //console.log('Form submit event fired');
+    event.preventDefault();
+    const answer = captchaAnswer?.value?.trim() || '';
+    const expectedPin = getPin();
 
-  if (answer.length < 4) {
-    captchaMessage.textContent = 'Enter the 4-digit PIN.';
-    return;
-  }
+    //console.log('PIN attempt:', { answer, answerLength: answer.length, expectedPin });
 
-  if (answer !== getPin()) {
-    captchaMessage.textContent = 'Wrong PIN. Try again.';
-    return;
-  }
+    if (answer.length < 4) {
+      if (captchaMessage) captchaMessage.textContent = 'Enter the 4-digit PIN.';
+      return;
+    }
 
-  enterApp();
-});
+    if (answer !== expectedPin) {
+      if (captchaMessage) captchaMessage.textContent = `Wrong PIN. Default password: 0000`;
+      return;
+    }
+
+    enterApp();
+  });
+  //console.log('PIN form submit listener attached');
+} else {
+  console.error('captchaForm element not found!');
+}
 
 async function enterApp() {
   showView('app');
@@ -247,6 +270,10 @@ async function enterApp() {
   updateModelBadge();
   restoreSidebarState();
 
+  // Apply saved theme (themes fully defined in CSS)
+  const as = getAppSettings();
+  applyTheme(as.theme);
+
   if (!getSettings().baseUrl || !getSettings().model) {
     openSettings();
   }
@@ -261,17 +288,41 @@ async function enterApp() {
    - Maximize (verde): Alterna entre tela cheia vs restaurar
 */
 
-document.getElementById('titlebar-close')?.addEventListener('click', () => {
-  window.win.close();
-});
+function setupWindowControls() {
+  const winAPI = window.win;
+  if (!winAPI) {
+    console.error('window.win API not available - preload may not have loaded');
+    return;
+  }
 
-document.getElementById('titlebar-minimize')?.addEventListener('click', () => {
-  window.win.minimize();
-});
+  const closeBtn = document.getElementById('titlebar-close');
+  const minimizeBtn = document.getElementById('titlebar-minimize');
+  const maximizeBtn = document.getElementById('titlebar-maximize');
 
-document.getElementById('titlebar-maximize')?.addEventListener('click', () => {
-  window.win.toggleMaximize();
-});
+  closeBtn?.addEventListener('click', () => {
+    try { winAPI.close(); } catch (e) { console.error('Close failed:', e); }
+  });
+
+  minimizeBtn?.addEventListener('click', () => {
+    try { winAPI.minimize(); } catch (e) { console.error('Minimize failed:', e); }
+  });
+
+  maximizeBtn?.addEventListener('click', () => {
+    try { winAPI.toggleMaximize(); } catch (e) { console.error('Maximize failed:', e); }
+  });
+
+  // Sync maximize/restore button state
+  const updateMaximizeBtn = () => {
+    // Could add visual state for maximize/restore if needed
+  };
+}
+
+// Initialize window controls after DOM ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setupWindowControls);
+} else {
+  setupWindowControls();
+}
 
 // ---------- Settings ----------
 function getSettings() {
@@ -279,7 +330,6 @@ function getSettings() {
     baseUrl: localStorage.getItem('ai_baseUrl') || '',
     apiKey: localStorage.getItem('ai_apiKey') || '',
     model: localStorage.getItem('ai_model') || '',
-    systemPrompt: localStorage.getItem('ai_systemPrompt') || '',
   };
 }
 
@@ -287,8 +337,26 @@ function saveSettings(s) {
   localStorage.setItem('ai_baseUrl', s.baseUrl || '');
   localStorage.setItem('ai_apiKey', s.apiKey || '');
   localStorage.setItem('ai_model', s.model || '');
-  localStorage.setItem('ai_systemPrompt', s.systemPrompt || '');
   updateModelBadge();
+}
+
+function getAppSettings() {
+  return {
+    pin: localStorage.getItem('ai_pin') || '0000',
+    theme: localStorage.getItem('ai_theme') || 'dark',
+  };
+}
+
+function saveAppSettings(s) {
+  if (s.pin !== undefined) localStorage.setItem('ai_pin', s.pin || '0000');
+  if (s.theme) localStorage.setItem('ai_theme', s.theme);
+  applyTheme(s.theme);
+}
+
+function applyTheme(theme) {
+  const root = document.documentElement;
+  // Themes are fully defined in CSS via [data-theme="..."] selectors
+  root.setAttribute('data-theme', theme);
 }
 
 function updateModelBadge() {
@@ -297,24 +365,51 @@ function updateModelBadge() {
   modelBadge.classList.toggle('badge-warn', !(model && baseUrl));
 }
 
+function switchTab(tab) {
+  const isApi = tab === 'api';
+  tabApi.classList.toggle('active', isApi);
+  tabApp.classList.toggle('active', !isApi);
+  tabApi.setAttribute('aria-selected', isApi);
+  tabApp.setAttribute('aria-selected', !isApi);
+  panelApi.classList.toggle('hidden', !isApi);
+  panelApp.classList.toggle('hidden', isApi);
+}
+
 function openSettings() {
   const s = getSettings();
   baseUrlInput.value = s.baseUrl;
   apiKeyInput.value = s.apiKey;
   modelInput.value = s.model;
-  systemPromptInput.value = s.systemPrompt;
   settingsMessage.textContent = '';
+
+  // Load app settings - don't pre-fill PIN fields (standard UX: empty = no change)
+  const as = getAppSettings();
+  appPinInput.value = '';
+  appPinConfirmInput.value = '';
+  const themeRadio = document.querySelector(`input[name="theme"][value="${as.theme}"]`);
+  if (themeRadio) themeRadio.checked = true;
+  pinMessage.textContent = '';
+  appSettingsMessage.textContent = '';
+
+  // Default to API tab
+  switchTab('api');
   settingsModal.classList.remove('hidden');
 }
 
 function closeSettings() {
   settingsModal.classList.add('hidden');
+  // Reset to API tab on close
+  switchTab('api');
 }
 
 settingsBtn.addEventListener('click', openSettings);
 closeSettingsBtn.addEventListener('click', closeSettings);
 cancelSettingsBtn.addEventListener('click', closeSettings);
 modalBackdrop.addEventListener('click', closeSettings);
+
+// Tab switching
+tabApi.addEventListener('click', () => switchTab('api'));
+tabApp.addEventListener('click', () => switchTab('app'));
 
 document.querySelectorAll('[data-preset]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -330,14 +425,45 @@ settingsForm.addEventListener('submit', (event) => {
   const baseUrl = baseUrlInput.value.trim();
   const apiKey = apiKeyInput.value.trim();
   const model = modelInput.value.trim();
-  const systemPrompt = systemPromptInput.value.trim();
 
   if (!baseUrl) return (settingsMessage.textContent = 'Base URL is required.');
   if (!model) return (settingsMessage.textContent = 'Model is required.');
 
-  saveSettings({ baseUrl, apiKey, model, systemPrompt });
+  saveSettings({ baseUrl, apiKey, model });
   closeSettings();
 });
+
+// App settings form
+appSettingsForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const pin = appPinInput.value.trim();
+  const pinConfirm = appPinConfirmInput.value.trim();
+  const theme = document.querySelector('input[name="theme"]:checked')?.value || 'dark';
+
+  const settingsToSave = { theme };
+
+  // Only update PIN if user entered a new one
+  if (pin) {
+    if (pin.length !== 4 || !/^\d{4}$/.test(pin)) {
+      return (pinMessage.textContent = 'PIN must be 4 digits.');
+    }
+    if (pin !== pinConfirm) {
+      return (pinMessage.textContent = 'PINs do not match.');
+    }
+    settingsToSave.pin = pin;
+  }
+  // If pin is empty, don't change the existing PIN
+
+  saveAppSettings(settingsToSave);
+  appSettingsMessage.textContent = 'Saved!';
+  appSettingsMessage.style.color = 'var(--color-success)';
+  setTimeout(() => {
+    appSettingsMessage.textContent = '';
+    appSettingsMessage.style.color = '';
+  }, 2000);
+});
+
+cancelAppSettingsBtn.addEventListener('click', closeSettings);
 
 // ---------- Lock ----------
 lockBtn.addEventListener('click', () => {
@@ -479,6 +605,12 @@ async function createNewChat() {
 
 newChatBtn.addEventListener('click', () => {
   if (state.isGenerating) return;
+  const activeChat = getActiveChat();
+  if (activeChat && activeChat.messages.length === 0) {
+    // Current chat is empty, just focus input and use it
+    chatInput.focus();
+    return;
+  }
   createNewChat();
 });
 

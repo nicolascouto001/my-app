@@ -42,3 +42,70 @@
 
   --sidebar-width: 268px;
 }
+
+/* Light theme */
+[data-theme="light"] {
+  --color-bg: #f8fafc;
+  --color-bg-glow: #e0f2fe;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f5f9;
+  --color-surface-3: #e2e8f0;
+  --color-border: #cbd5e1;
+  --color-border-light: #94a3b8;
+
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-dim: #94a3b8;
+
+  --color-primary-soft: rgba(6, 182, 212, 0.12);
+  --color-danger-soft: rgba(248, 113, 113, 0.12);
+
+  --shadow-card: 0 14px 40px rgba(0, 0, 0, 0.08);
+  --shadow-glow: 0 0 28px rgba(6, 182, 212, 0.2);
+
+  /* Titlebar light adjustments */
+  --titlebar-bg: rgba(255, 255, 255, 0.85);
+  --titlebar-border: rgba(148, 163, 184, 0.3);
+  --titlebar-text-glow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="light"] body {
+  background-image: radial-gradient(circle at 80% 20%, var(--color-primary-soft), transparent 40%),
+    radial-gradient(circle at 20% 80%, var(--color-primary-soft), transparent 45%);
+}
+
+/* Amber theme */
+[data-theme="amber"] {
+  --color-bg: #1c1917;
+  --color-bg-glow: #2d2620;
+  --color-surface: #292524;
+  --color-surface-2: #3a3430;
+  --color-surface-3: #4a433c;
+  --color-border: #5a4f45;
+  --color-border-light: #7a6b5a;
+
+  --color-text: #fefce8;
+  --color-text-muted: #d9c99b;
+  --color-text-dim: #a8946b;
+
+  --color-primary: #f59e0b;
+  --color-primary-hover: #d97706;
+  --color-accent: #fbbf24;
+  --color-primary-soft: rgba(245, 158, 11, 0.16);
+
+  --color-danger: #f87171;
+  --color-danger-soft: rgba(248, 113, 113, 0.15);
+  --color-success: #4ade80;
+
+  --shadow-card: 0 14px 40px rgba(0, 0, 0, 0.72);
+  --shadow-glow: 0 0 28px rgba(245, 158, 11, 0.3);
+
+  --titlebar-bg: rgba(28, 25, 23, 0.9);
+  --titlebar-border: rgba(90, 79, 69, 0.4);
+  --titlebar-text-glow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="amber"] body {
+  background-image: radial-gradient(circle at 80% 20%, var(--color-primary-soft), transparent 40%),
+    radial-gradient(circle at 20% 80%, var(--color-primary-soft), transparent 45%);
+}
