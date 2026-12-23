@@ -685,7 +685,7 @@ body {
   gap: 0.45rem;
   text-align: left;
   font-size: 0.86rem;
-  color: #cbd5e1;
+  color: var(--color-text);;
   margin-bottom: 1.2rem;
 }
 
@@ -1188,8 +1188,8 @@ body {
 }
 
 .theme-preview.amber {
-  background: #1c1917;
-  border-color: #5a4f45;
+  background: #3b2206;
+  border-color: #d97706;
 }
 
 .theme-option-card span:last-child {

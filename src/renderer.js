@@ -1,8 +1,8 @@
 // ---------- Assets (src/assets/) ----------
 // Ajuste os nomes/extensões conforme os arquivos que estão na sua pasta src/assets
 const ASSETS = {
-  icon: 'assets/cpu-ai.svg',    // ex: icon.png, icon.jpg, icone.png...
-  image: 'assets/auth-aside.webp',  // ex: image.png, image.jpg, imagem.png...
+  icon: 'assets/cpu-ai.svg',
+  image: 'assets/auth-aside.webp',
 };
 
 // ---------- SVG Icons ----------
@@ -22,7 +22,9 @@ const ICONS = {
   bolt: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
   upload: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>`,
   shield: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>`,
-  imageHero: `<img class="auth-image-img" src="assets/auth-aside.webp" alt="">`,
+  darkImageHero: `<img class="auth-image-img" src="assets/auth-aside-dark.webp" alt="">`,
+  lightImageHero: `<img class="auth-image-img" src="assets/auth-aside-light.webp" alt="">`,
+  amberImageHero: `<img class="auth-image-img" src="assets/auth-aside-amber.webp" alt="">`,
 };
 
 // ---------- Inject static icons ----------
@@ -41,8 +43,21 @@ const captchaRefresh = document.getElementById('captcha-refresh');
 if (captchaRefresh) captchaRefresh.innerHTML = ICONS.refresh;
 
 // Hero do captcha (tela cheia)
+const as = getAppSettings();
+applyTheme(as.theme);
+
 const captchaImage = document.getElementById('captcha-image');
-//if (captchaImage) captchaImage.innerHTML = ICONS.imageHero;
+if (captchaImage)
+  if (as.theme === 'dark') {
+    captchaImage.innerHTML = ICONS.darkImageHero;
+  } else if (as.theme === 'light') {
+    captchaImage.innerHTML = ICONS.lightImageHero;
+  } else if (as.theme === 'amber') {
+    captchaImage.innerHTML = ICONS.amberImageHero;
+  }
+
+
+
 const featBolt = document.getElementById('feat-bolt');
 if (featBolt) featBolt.innerHTML = ICONS.bolt;
 const featUpload = document.getElementById('feat-upload');
@@ -99,6 +114,7 @@ const cancelAppSettingsBtn = document.getElementById('cancel-app-settings-btn');
 const appPinInput = document.getElementById('app-pin');
 const appPinConfirmInput = document.getElementById('app-pin-confirm');
 const pinMessage = document.getElementById('pin-message');
+
 
 // ---------- State ----------
 const state = {
