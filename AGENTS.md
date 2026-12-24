@@ -102,33 +102,7 @@ A desktop AI chat application built with **Electron Forge** (v8.1.2, Electron 45
 
 ## Design System (CSS Variables)
 
-```css
-/* src/styles/variables.css */
---color-bg: #040b0d;
---color-bg-glow: #081c22;
---color-surface: #081316;
---color-surface-2: #0e1f24;
---color-surface-3: #163038;
---color-border: #1e404b;
---color-border-light: #2d6070;
-
---color-text: #eefcfb;
---color-text-muted: #93b7ba;
---color-text-dim: #5c8085;
-
---gradient-primary: linear-gradient(90deg, #06b6d4, #10b981, #84cc16);
---gradient-border: linear-gradient(135deg, #22d3ee, #10b981, #a3e635, #f59e0b, #38bdf8);
-
---color-primary: #06b6d4;      /* Cyan */
---color-accent: #34d399;       /* Emerald */
---color-danger: #f87171;
---color-success: #4ade80;
-
---radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
---sidebar-width: 268px;
---font-sans: "Inter", system-ui, sans-serif;
---font-mono: "JetBrains Mono", monospace;
-```
+Veja as variáveis de tema e cores em `src/styles/variables.css`.
 
 **Theme support:** `[data-theme="light"]` overrides in `variables.css` for light mode  
 **Accent colors:** Runtime-applied via `applyAccent()` in renderer.js (6 presets)  
@@ -226,7 +200,9 @@ User submits chat-form
 | Path | Use |
 |------|-----|
 | `src/assets/cpu-ai.svg` | Brand icon (sidebar, titlebar, avatar) |
-| `src/assets/auth-aside.webp` | Hero background (auth view) |
+| `src/assets/auth-aside-amber.webp` | Hero background (auth view, amber theme) |
+| `src/assets/auth-aside-light.webp` | Hero background (auth view, light theme) |
+| `src/assets/auth-aside-dark.webp` | Hero background (auth view, dark theme) |
 | `src/assets/favicon_io/*` | Window icon (favicon.ico) |
 
 ---

@@ -11,6 +11,7 @@ const ICONS = {
   plus: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`,
   panel: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>`,
   panelOpen: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M13 8h4"/></svg>`,
+  history: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
   settings: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>`,
   lock: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
   x: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
@@ -25,7 +26,10 @@ const ICONS = {
   darkImageHero: `<img class="auth-image-img" src="assets/auth-aside-dark.webp" alt="">`,
   lightImageHero: `<img class="auth-image-img" src="assets/auth-aside-light.webp" alt="">`,
   amberImageHero: `<img class="auth-image-img" src="assets/auth-aside-amber.webp" alt="">`,
+  copy: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
+  delete: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
 };
+
 
 // ---------- Inject static icons ----------
 document.getElementById('auth-brand-icon').innerHTML = ICONS.brand;
@@ -39,22 +43,24 @@ document.getElementById('icon-send').innerHTML = ICONS.send;
 document.getElementById('icon-stop').innerHTML = ICONS.stop;
 document.getElementById('attach-btn').innerHTML = ICONS.paperclip;
 document.getElementById('close-settings-btn').innerHTML = ICONS.x;
-const captchaRefresh = document.getElementById('captcha-refresh');
-if (captchaRefresh) captchaRefresh.innerHTML = ICONS.refresh;
+
 
 // Hero do captcha (tela cheia)
-const as = getAppSettings();
-applyTheme(as.theme);
+function updateCaptchaHero(theme) {
+  const captchaImage = document.getElementById('captcha-image');
+  if (!captchaImage) return;
 
-const captchaImage = document.getElementById('captcha-image');
-if (captchaImage)
-  if (as.theme === 'dark') {
-    captchaImage.innerHTML = ICONS.darkImageHero;
-  } else if (as.theme === 'light') {
-    captchaImage.innerHTML = ICONS.lightImageHero;
-  } else if (as.theme === 'amber') {
-    captchaImage.innerHTML = ICONS.amberImageHero;
-  }
+  const heroMap = {
+    dark: ICONS.darkImageHero,
+    light: ICONS.lightImageHero,
+    amber: ICONS.amberImageHero,
+  };
+
+  captchaImage.innerHTML = heroMap[theme] || ICONS.darkImageHero;
+}
+
+const initialTheme = getAppSettings().theme;
+applyTheme(initialTheme);
 
 
 
@@ -93,6 +99,9 @@ const stopBtn = document.getElementById('stop-btn');
 const attachBtn = document.getElementById('attach-btn');
 const pendingAttachmentsEl = document.getElementById('pending-attachments');
 
+// History menu refs
+const chatHistoryMenu = document.getElementById('chat-history-menu');
+
 const settingsModal = document.getElementById('settings-modal');
 const modalBackdrop = document.getElementById('modal-backdrop');
 const closeSettingsBtn = document.getElementById('close-settings-btn');
@@ -115,6 +124,8 @@ const appPinInput = document.getElementById('app-pin');
 const appPinConfirmInput = document.getElementById('app-pin-confirm');
 const pinMessage = document.getElementById('pin-message');
 
+const captchaRefresh = document.getElementById('captcha-refresh');
+if (captchaRefresh) captchaRefresh.innerHTML = ICONS.refresh;
 
 // ---------- State ----------
 const state = {
@@ -373,6 +384,7 @@ function applyTheme(theme) {
   const root = document.documentElement;
   // Themes are fully defined in CSS via [data-theme="..."] selectors
   root.setAttribute('data-theme', theme);
+  updateCaptchaHero(theme);
 }
 
 function updateModelBadge() {
@@ -484,6 +496,7 @@ cancelAppSettingsBtn.addEventListener('click', closeSettings);
 // ---------- Lock ----------
 lockBtn.addEventListener('click', () => {
   if (state.isGenerating) return;
+  applyTheme(getAppSettings().theme);
   showView('auth');
   generateCaptcha();
   captchaAnswer.focus();
@@ -523,6 +536,18 @@ async function persistChatsNow() {
     await window.chats.save({ activeId: state.activeId, chats: state.chats });
   } catch (err) {
     console.error(err);
+  }
+}
+
+// ---------- Copy ----------
+
+async function copyToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (err) {
+    console.error('Copy failed:', err);
+    return false;
   }
 }
 
@@ -778,9 +803,10 @@ function createAttachmentChipReadonly(att) {
   return chip;
 }
 
-function createMessageEl(role, content = '', attachments = []) {
+function createMessageEl(role, content = '', attachments = [], msgIndex = -1) {
   const wrapper = document.createElement('div');
   wrapper.className = `message message-${role}`;
+  wrapper.dataset.msgIndex = msgIndex;
 
   if (role === 'assistant') {
     const avatar = document.createElement('div');
@@ -807,6 +833,51 @@ function createMessageEl(role, content = '', attachments = []) {
   bubble.appendChild(textEl);
 
   wrapper.appendChild(bubble);
+
+  const actions = document.createElement('div');
+  actions.className = 'message-actions';
+
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
+  copyBtn.className = 'msg-action-btn';
+  copyBtn.setAttribute('aria-label', 'Copy message');
+  copyBtn.title = 'Copy';
+  copyBtn.innerHTML = `<span class="msg-action-label">Copy</span>`;
+  copyBtn.addEventListener('click', async () => {
+    const chat = getActiveChat();
+    if (!chat || state.isGenerating) return;
+    const msg = chat.messages[parseInt(wrapper.dataset.msgIndex)];
+    if (!msg) return;
+    const ok = await copyToClipboard(msg.content || '');
+    if (ok) {
+      const label = copyBtn.querySelector('.msg-action-label');
+      const original = 'Copy';
+      label.textContent = 'Copied';
+      copyBtn.classList.add('copied');
+      setTimeout(() => {
+        label.textContent = original;
+        copyBtn.classList.remove('copied');
+      }, 1500);
+    }
+  });
+  actions.appendChild(copyBtn);
+
+  if (role === 'user') {
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'msg-action-btn';
+    editBtn.setAttribute('aria-label', 'Edit message');
+    editBtn.title = 'Edit';
+    editBtn.innerHTML = `<span class="msg-action-label">Edit</span>`;
+    editBtn.addEventListener('click', () => {
+      const chat = getActiveChat();
+      if (!chat || state.isGenerating) return;
+      startInlineEdit(parseInt(wrapper.dataset.msgIndex), chat, wrapper);
+    });
+    actions.appendChild(editBtn);
+  }
+
+  wrapper.appendChild(actions);
   return { wrapper, bubble, textEl };
 }
 
@@ -815,13 +886,12 @@ function renderMessages() {
   const messages = chat?.messages || [];
   messagesEl.innerHTML = '';
 
-  // Chat vazio fica limpo, sem nada no meio
   if (messages.length === 0) return;
 
-  for (const msg of messages) {
-    const { wrapper } = createMessageEl(msg.role, msg.content, msg.attachments);
+  messages.forEach((msg, i) => {
+    const { wrapper } = createMessageEl(msg.role, msg.content, msg.attachments, i);
     messagesEl.appendChild(wrapper);
-  }
+  });
   scrollToBottom();
 }
 
@@ -829,7 +899,9 @@ function appendMessageEl(role, content = '', attachments = []) {
   const hero = messagesEl.querySelector('.chat-hero');
   if (hero) hero.remove();
 
-  const parts = createMessageEl(role, content, attachments);
+  const chat = getActiveChat();
+  const idx = chat ? chat.messages.length - 1 : -1;
+  const parts = createMessageEl(role, content, attachments, idx);
   messagesEl.appendChild(parts.wrapper);
   scrollToBottom();
   return parts;
@@ -838,6 +910,160 @@ function appendMessageEl(role, content = '', attachments = []) {
 function scrollToBottom() {
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
+
+function startInlineEdit(msgIndex, chat, wrapper) {
+  const msg = chat.messages[msgIndex];
+  if (!msg) return;
+
+  const bubble = wrapper.querySelector('.message-bubble');
+  const actions = wrapper.querySelector('.message-actions');
+  bubble.remove();
+  actions.style.display = 'none';
+
+  const editor = document.createElement('div');
+  editor.className = 'inline-edit';
+
+  const textarea = document.createElement('textarea');
+  textarea.className = 'inline-edit-textarea';
+  textarea.value = msg.content || '';
+  textarea.rows = Math.max(2, (msg.content || '').split('\n').length);
+
+  const editorActions = document.createElement('div');
+  editorActions.className = 'inline-edit-actions';
+
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.className = 'inline-edit-btn';
+  cancelBtn.textContent = 'Cancel';
+  cancelBtn.setAttribute('aria-label', 'Cancel edit');
+
+  const sendBtnEdit = document.createElement('button');
+  sendBtnEdit.type = 'button';
+  sendBtnEdit.className = 'inline-edit-btn primary';
+  sendBtnEdit.textContent = 'Send';
+  sendBtnEdit.setAttribute('aria-label', 'Send edited message');
+
+  editorActions.append(cancelBtn, sendBtnEdit);
+  editor.append(textarea, editorActions);
+  wrapper.insertBefore(editor, actions);
+
+  textarea.focus();
+
+  cancelBtn.addEventListener('click', () => {
+    cancelEdit(wrapper, msgIndex);
+  });
+
+  textarea.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      sendBtnEdit.click();
+    }
+    if (event.key === 'Escape') {
+      cancelEdit(wrapper, msgIndex);
+    }
+  });
+
+  sendBtnEdit.addEventListener('click', async () => {
+    const newContent = textarea.value.trim();
+    if (!newContent) return;
+    chat.messages[msgIndex].content = newContent;
+    chat.messages.splice(msgIndex + 1);
+    chat.updatedAt = new Date().toISOString();
+    await persistChatsNow();
+    renderMessages();
+    startStreamingFromIndex(msgIndex, chat);
+  });
+
+  textarea.addEventListener('input', () => {
+    const lines = Math.max(2, textarea.value.split('\n').length);
+    textarea.rows = lines;
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 300) + 'px';
+  });
+}
+
+function cancelEdit(wrapper, msgIndex) {
+  const chat = getActiveChat();
+  if (!chat) return;
+  const msg = chat.messages[msgIndex];
+  if (!msg) return;
+  const editor = wrapper.querySelector('.inline-edit');
+  if (editor) editor.remove();
+  const bubble = wrapper.querySelector('.message-bubble');
+  if (!bubble) {
+    const { bubble: newBubble, textEl } = createMessageEl(msg.role, msg.content, msg.attachments, msgIndex);
+    const actions = wrapper.querySelector('.message-actions');
+    if (actions) {
+      actions.style.display = '';
+      wrapper.insertBefore(newBubble, actions);
+    } else {
+      wrapper.appendChild(newBubble);
+    }
+  } else {
+    wrapper.querySelector('.message-actions').style.display = '';
+  }
+  textEl && (bubble ? (bubble.querySelector('.message-text').textContent = msg.content || '') : null);
+}
+
+async function startStreamingFromIndex(msgIndex, chat) {
+  const settings = getSettings();
+  if (!settings.baseUrl || !settings.model) {
+    openSettings();
+    return;
+  }
+
+  const payloadMessages = chat.messages.slice(0, msgIndex + 1);
+  chat.messages.push({ role: 'assistant', content: '' });
+  renderMessages();
+
+  const bubbles = messagesEl.querySelectorAll('.message-assistant .message-bubble');
+  const assistantBubble = bubbles[bubbles.length - 1];
+  const assistantText = assistantBubble.querySelector('.message-text');
+  assistantBubble.classList.add('is-streaming');
+
+  const requestId = uuid();
+  state.currentRequestId = requestId;
+  setGenerating(true);
+
+  try {
+    const result = await window.chat.send({
+      requestId,
+      messages: payloadMessages,
+      config: settings,
+    });
+
+    const last = chat.messages[chat.messages.length - 1];
+
+    if (result.aborted) {
+      if (!last.content) last.content = '(stopped)';
+      assistantText.textContent = last.content;
+    } else if (!result.ok) {
+      last.content = `Error: ${result.error}`;
+      assistantText.textContent = last.content;
+      assistantBubble.classList.add('message-error');
+    } else {
+      if (!last.content) last.content = result.content || '';
+      assistantText.textContent = last.content;
+    }
+
+    chat.updatedAt = new Date().toISOString();
+    autoTitleFromChat(chat);
+    renderSidebar();
+    await persistChatsNow();
+  } catch (err) {
+    const last = chat.messages[chat.messages.length - 1];
+    last.content = `Error: ${err.message || 'Unexpected error'}`;
+    assistantText.textContent = last.content;
+    assistantBubble.classList.add('message-error');
+  } finally {
+    assistantBubble.classList.remove('is-streaming');
+    state.currentRequestId = null;
+    setGenerating(false);
+    renderMessages();
+    chatInput.focus();
+  }
+}
+
 
 // ---------- Streaming ----------
 window.chat.onStream(({ requestId, delta }) => {
@@ -869,6 +1095,9 @@ function setGenerating(generating) {
   chatInput.disabled = generating;
   newChatBtn.disabled = generating;
   attachBtn.disabled = generating;
+  document.querySelectorAll('.message-actions').forEach((el) => {
+    el.style.display = generating ? 'none' : '';
+  });
 }
 
 function autoTitleFromChat(chat) {
@@ -989,6 +1218,12 @@ chatInput.addEventListener('input', () => {
   chatInput.style.height = Math.min(chatInput.scrollHeight, 160) + 'px';
 });
 
+// Close history menu when clicking outside
+document.addEventListener('click', (e) => {
+  if (chatHistoryMenu && !e.target.closest('#chat-history-menu')) {
+    chatHistoryMenu.classList.add('hidden');
+  }
+});
 
 
 // ---------- Init (mostra tela de PIN primeiro) ----------
