@@ -7,7 +7,7 @@ const ASSETS = {
 
 // ---------- SVG Icons ----------
 const ICONS = {
-  brand: `<img src="${ASSETS.icon}" alt="Nícolas.couto.ai" class="brand-img" draggable="false" />`,
+  brand: `<img src="${ASSETS.icon}" alt="Nícolas.ai" class="brand-img" draggable="false" />`,
   plus: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`,
   panel: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>`,
   panelOpen: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M13 8h4"/></svg>`,
@@ -23,10 +23,11 @@ const ICONS = {
   bolt: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
   upload: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>`,
   shield: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>`,
-  darkImageHero: `<img class="auth-image-img" src="assets/auth-aside-dark.webp" alt="">`,
+  defaultImageHero: `<img class="auth-image-img" src="assets/auth-aside-default.webp" alt="">`,
   lightImageHero: `<img class="auth-image-img" src="assets/auth-aside-light.webp" alt="">`,
   amberImageHero: `<img class="auth-image-img" src="assets/auth-aside-amber.webp" alt="">`,
   copy: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
+  search: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
   delete: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
 };
 
@@ -43,6 +44,7 @@ document.getElementById('icon-send').innerHTML = ICONS.send;
 document.getElementById('icon-stop').innerHTML = ICONS.stop;
 document.getElementById('attach-btn').innerHTML = ICONS.paperclip;
 document.getElementById('close-settings-btn').innerHTML = ICONS.x;
+document.getElementById('icon-search').innerHTML = ICONS.search;
 
 
 // Hero do captcha (tela cheia)
@@ -51,12 +53,12 @@ function updateCaptchaHero(theme) {
   if (!captchaImage) return;
 
   const heroMap = {
-    dark: ICONS.darkImageHero,
+    default: ICONS.defaultImageHero,
     light: ICONS.lightImageHero,
     amber: ICONS.amberImageHero,
   };
 
-  captchaImage.innerHTML = heroMap[theme] || ICONS.darkImageHero;
+  captchaImage.innerHTML = heroMap[theme] || ICONS.defaultImageHero;
 }
 
 const initialTheme = getAppSettings().theme;
@@ -101,6 +103,7 @@ const pendingAttachmentsEl = document.getElementById('pending-attachments');
 
 // History menu refs
 const chatHistoryMenu = document.getElementById('chat-history-menu');
+const chatSearchInput = document.getElementById('chat-search-input');
 
 const settingsModal = document.getElementById('settings-modal');
 const modalBackdrop = document.getElementById('modal-backdrop');
@@ -123,6 +126,8 @@ const cancelAppSettingsBtn = document.getElementById('cancel-app-settings-btn');
 const appPinInput = document.getElementById('app-pin');
 const appPinConfirmInput = document.getElementById('app-pin-confirm');
 const pinMessage = document.getElementById('pin-message');
+const exportFormatJson = document.getElementById('export-format-json');
+const exportFormatMd = document.getElementById('export-format-md');
 
 const captchaRefresh = document.getElementById('captcha-refresh');
 if (captchaRefresh) captchaRefresh.innerHTML = ICONS.refresh;
@@ -134,6 +139,7 @@ const state = {
   isGenerating: false,
   currentRequestId: null,
   pendingAttachments: [],
+  searchQuery: '',
 };
 
 const PASTE_THRESHOLD = 5000;
@@ -370,7 +376,7 @@ function saveSettings(s) {
 function getAppSettings() {
   return {
     pin: localStorage.getItem('ai_pin') || '0000',
-    theme: localStorage.getItem('ai_theme') || 'dark',
+    theme: localStorage.getItem('ai_theme') || 'default',
   };
 }
 
@@ -466,7 +472,7 @@ appSettingsForm.addEventListener('submit', (event) => {
   event.preventDefault();
   const pin = appPinInput.value.trim();
   const pinConfirm = appPinConfirmInput.value.trim();
-  const theme = document.querySelector('input[name="theme"]:checked')?.value || 'dark';
+  const theme = document.querySelector('input[name="theme"]:checked')?.value || 'default';
 
   const settingsToSave = { theme };
 
@@ -489,6 +495,12 @@ appSettingsForm.addEventListener('submit', (event) => {
     appSettingsMessage.textContent = '';
     appSettingsMessage.style.color = '';
   }, 2000);
+
+  // Handle export
+  const exportFormat = document.querySelector('input[name="export-format"]:checked')?.value || 'json';
+  if (exportFormat === 'json' || exportFormat === 'md') {
+    exportChat(exportFormat);
+  }
 });
 
 cancelAppSettingsBtn.addEventListener('click', closeSettings);
@@ -552,6 +564,16 @@ async function copyToClipboard(text) {
 }
 
 // ---------- Sidebar ----------
+function matchesSearch(chat) {
+  const q = state.searchQuery.trim().toLowerCase();
+  if (!q) return true;
+  if (chat.title && chat.title.toLowerCase().includes(q)) return true;
+  for (const m of chat.messages || []) {
+    if (m.content && m.content.toLowerCase().includes(q)) return true;
+  }
+  return false;
+}
+
 function renderSidebar() {
   chatList.innerHTML = '';
 
@@ -569,14 +591,24 @@ function renderSidebar() {
     return tb - ta;
   });
 
-  for (let i = 0; i < sorted.length; i++) {
-    const chat = sorted[i];
+  const filtered = state.searchQuery.trim() ? sorted.filter(matchesSearch) : sorted;
+
+  if (filtered.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'chat-list-empty';
+    empty.textContent = 'No chats found';
+    chatList.appendChild(empty);
+    return;
+  }
+
+  for (let i = 0; i < filtered.length; i++) {
+    const chat = filtered[i];
     const li = document.createElement('li');
     li.className = 'chat-item' + (chat.id === state.activeId ? ' active' : '');
 
     const titleEl = document.createElement('span');
     titleEl.className = 'chat-item-title';
-    titleEl.textContent = chatDisplayName(chat, i);
+    titleEl.textContent = chat.title || 'Novo chat';
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
@@ -653,6 +685,31 @@ newChatBtn.addEventListener('click', () => {
     return;
   }
   createNewChat();
+});
+
+// ---------- Chat Search ----------
+if (chatSearchInput) {
+  chatSearchInput.addEventListener('input', () => {
+    state.searchQuery = chatSearchInput.value;
+    renderSidebar();
+  });
+
+  chatSearchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      chatSearchInput.value = '';
+      state.searchQuery = '';
+      renderSidebar();
+      chatSearchInput.blur();
+    }
+  });
+}
+
+// Global shortcut: Ctrl+K / Cmd+K focuses the search box
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if (chatSearchInput) chatSearchInput.focus();
+  }
 });
 
 // ---------- Attachments ----------
@@ -886,13 +943,28 @@ function renderMessages() {
   const messages = chat?.messages || [];
   messagesEl.innerHTML = '';
 
-  if (messages.length === 0) return;
+  if (messages.length === 0) {
+    appendChatHero();
+    return;
+  }
 
   messages.forEach((msg, i) => {
     const { wrapper } = createMessageEl(msg.role, msg.content, msg.attachments, i);
     messagesEl.appendChild(wrapper);
   });
   scrollToBottom();
+}
+
+function appendChatHero() {
+  const hero = document.createElement('div');
+  hero.id = 'chat-hero';
+  hero.className = 'chat-hero';
+  hero.innerHTML = `
+    <span class="chat-hero-icon">${ICONS.brand}</span>
+    <h2 class="chat-hero-title">How can I help you?</h2>
+    <p class="chat-hero-sub">Start a conversation, attach a file, or ask anything.</p>
+  `;
+  messagesEl.appendChild(hero);
 }
 
 function appendMessageEl(role, content = '', attachments = []) {
@@ -1206,6 +1278,40 @@ stopBtn.addEventListener('click', async () => {
   }
 });
 
+/** Export current chat as JSON or Markdown file */
+function exportChat(format) {
+  const chat = getActiveChat();
+  if (!chat) return;
+
+  const today = new Date().toISOString().split('T')[0];
+  let content;
+
+  if (format === 'json') {
+    content = JSON.stringify(chat, null, 2);
+  } else {
+    // Markdown: simple header + messages
+    const lines = [];
+    lines.push(`# ${chat.title || 'Chat'}`);
+    lines.push(`* Exported on ${new Date().toLocaleDateString()} *`);
+    lines.push('');
+    chat.messages.forEach((m, i) => {
+      const role = m.role === 'user' ? '**Usuário**' : '**Assistente****';
+      lines.push(`## Message ${i + 1}`);
+      lines.push(`${role}: ${m.content || ''}`);
+      lines.push('');
+    });
+    content = lines.join('\n');
+  }
+
+  const blob = new Blob([content], { type: format === 'json' ? 'application/json' : 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${chat.title || 'chat'}-${today}.${format}`;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
 chatInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.shiftKey) {
     event.preventDefault();
@@ -1225,8 +1331,57 @@ document.addEventListener('click', (e) => {
   }
 });
 
+// Export popup/menu
+const exportBtn = document.getElementById('export-btn');
+const exportPopup = document.getElementById('export-popup');
+
+exportBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  exportPopup.classList.toggle('open');
+});
+
+// Close popup when clicking outside
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#export-popup') && !e.target.closest('#export-btn')) {
+    exportPopup.classList.remove('open');
+  }
+});
+
+// Export format handlers
+const exportPopupItems = exportPopup.querySelectorAll('.export-popup-item');
+
+exportPopupItems.forEach((item) => {
+  item.addEventListener('click', (e) => {
+    const format = item.dataset.format;
+    if (item.disabled) return;
+    exportPopup.classList.remove('open');
+    exportChat(format);
+  });
+});
+
+// Close popup when ESC is pressed
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && exportPopup.classList.contains('open')) {
+    exportPopup.classList.remove('open');
+  }
+});
+
+// ---------- Hide loading view ----------
+function hideLoadingView() {
+  const loading = document.getElementById('loading-view');
+  if (!loading) return;
+  loading.classList.add('loading-hide');
+  setTimeout(() => loading.remove(), 350);
+}
 
 // ---------- Init (mostra tela de PIN primeiro) ----------
-generateCaptcha();
-showView('auth');
-captchaAnswer.focus();
+
+async function init() {
+  await new Promise(r => setTimeout(r, 300));
+  hideLoadingView();
+  generateCaptcha();
+  showView('auth');
+  captchaAnswer.focus();
+}
+
+init()

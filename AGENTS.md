@@ -1,4 +1,4 @@
-# Nícolas.couto.ai — AI Assistant (Electron)
+# Nícolas.ai — AI Assistant (Electron)
 
 ## Project Overview
 A desktop AI chat application built with **Electron Forge** (v8.1.2, Electron 45.8.2). Features a custom macOS-style titlebar, PIN-lock authentication, local chat persistence, file/image attachments, and streaming responses from any OpenAI-compatible API endpoint.

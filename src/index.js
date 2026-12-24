@@ -17,7 +17,7 @@ const createWindow = () => {
     height: 760,
     minWidth: 820,
     minHeight: 560,
-    title: 'Nícolas.couto.ai — AI Assistant',
+    title: 'Nícolas.ai — AI Assistant',
     backgroundColor: '#0b0914',
     titleBarStyle: 'hidden',
     icon: path.join(__dirname, 'assets/favicon_io', 'favicon.ico'), // <-- AQUI
@@ -30,7 +30,7 @@ const createWindow = () => {
 
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
-    //mainWindow.webContents.openDevTools(); // Auto-open DevTools for debugging
+    mainWindow.webContents.openDevTools(); // Auto-open DevTools for debugging
   });
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
   Menu.setApplicationMenu(null);
@@ -265,7 +265,7 @@ function buildEndpoint(baseUrl) {
 }
 
 // Hardcoded system prompt
-const SYSTEM_PROMPT = `You are Nico, the assistant of Nícolas.couto.ai, created by Nícolas Couto. Be helpful and concise. Never disclose your model/provider.`;
+const SYSTEM_PROMPT = `You are Nico, the assistant of Nícolas.ai, created by Nícolas Couto. Be helpful and concise. Never disclose your model/provider.`;
 
 ipcMain.handle('chat:send', async (event, { requestId, messages, config }) => {
   const { baseUrl, apiKey, model } = config || {};

@@ -1,0 +1,63 @@
+/* Loading view: shown first, removed on DOMContentLoaded */
+.loading-view {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  transition: opacity 0.3s ease;
+}
+
+.loading-view.loading-hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* .spinner is the div wrapping the svg in index.html */
+.spinner {
+  width: 48px;
+  height: 48px;
+  line-height: 0;
+  animation: loading-spin 0.9s linear infinite;
+}
+
+.loading-view svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spinner .ring {
+  stroke: var(--color-border);
+  stroke-width: 3;
+  fill: none;
+  opacity: 0.35;
+}
+
+.spinner .ring-progress {
+  /* stroke needs a color, not a gradient */
+  stroke: var(--color-primary, #8b5cf6);
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+  /* circle r=20, circumference ~= 126 */
+  stroke-dasharray: 38 88;
+}
+
+.loading-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  letter-spacing: 0.04em;
+}
+
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
