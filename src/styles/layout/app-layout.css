@@ -1,0 +1,10 @@
+/* ---------- App Layout (sem borda externa) ---------- */
+.chat-app {
+  height: calc(100vh - 30px);
+  width: 100vw;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+

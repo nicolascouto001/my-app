@@ -1,0 +1,8 @@
+.icon {
+  width: 1.05em;
+  height: 1.05em;
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.15em;
+}
+

@@ -1,0 +1,243 @@
+/* ---------- Captcha View (tela cheia) ---------- */
+.auth-view {
+  height: calc(100vh - 30px);
+  width: 100vw;
+  display: grid;
+  grid-template-columns: minmax(380px, 44%) 1fr;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.auth-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  background: radial-gradient(circle at 20% 20%, var(--color-primary-soft), transparent 55%),
+    var(--color-surface);
+  border-right: 1px solid var(--color-border);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-bottom: var(--space-lg);
+}
+
+.auth-brand .brand-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.auth-header {
+  margin-bottom: var(--space-lg);
+  text-align: center;
+}
+
+.auth-header h1 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  margin-bottom: var(--space-xs);
+  color: var(--color-text);
+}
+
+.auth-header p {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.captcha-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background-color: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* PIN input */
+.pin-input {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.6em;
+  -webkit-text-security: disc;
+}
+
+.pin-input::placeholder {
+  letter-spacing: 0.5em;
+  color: var(--color-text-dim);
+  font-size: 1.5rem;
+}
+
+.captcha-question {
+  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  font-weight: 800;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 0.06em;
+  user-select: none;
+}
+
+.captcha-refresh {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition), color var(--transition),
+    background-color var(--transition);
+}
+
+.captcha-refresh:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-primary-soft);
+}
+
+.auth-footer {
+  margin-top: var(--space-lg);
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--color-text-dim);
+}
+
+/* ---------- Lado visual do captcha (tela toda à direita) ---------- */
+.auth-visual {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 60% 40%, var(--color-primary-soft), transparent 60%),
+    var(--color-bg);
+  z-index: 0;
+}
+
+/* Imagem de fundo cobrindo só a célula auth-visual */
+.auth-visual-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.auth-image-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.auth-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--color-bg) 82%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg) 35%, transparent) 45%,
+    transparent 75%);
+  pointer-events: none;
+}
+
+.auth-visual-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--space-xl);
+  pointer-events: none;
+}
+
+.hero-badge {
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 0.8rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(20, 16, 34, 0.75);
+  border: 1px solid var(--color-primary);
+  color: var(--color-accent);
+  align-self: flex-start;
+}
+
+.auth-visual-overlay h2 {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin-bottom: 0.7rem;
+}
+
+.auth-visual-overlay p {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 1.1rem;
+}
+
+.hero-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.hero-features li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.feature-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-primary);
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+@media (max-width: 860px) {
+  .auth-view {
+    grid-template-columns: 1fr;
+  }
+  .auth-visual {
+    display: none;
+  }
+}
+

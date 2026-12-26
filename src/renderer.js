@@ -123,6 +123,8 @@ const panelApp = document.getElementById('panel-app');
 const appSettingsForm = document.getElementById('app-settings-form');
 const appSettingsMessage = document.getElementById('app-settings-message');
 const cancelAppSettingsBtn = document.getElementById('cancel-app-settings-btn');
+const tabKeys = document.getElementById('tab-keys');
+const panelKeys = document.getElementById('panel-keys');
 const appPinInput = document.getElementById('app-pin');
 const appPinConfirmInput = document.getElementById('app-pin-confirm');
 const pinMessage = document.getElementById('pin-message');
@@ -400,13 +402,12 @@ function updateModelBadge() {
 }
 
 function switchTab(tab) {
-  const isApi = tab === 'api';
-  tabApi.classList.toggle('active', isApi);
-  tabApp.classList.toggle('active', !isApi);
-  tabApi.setAttribute('aria-selected', isApi);
-  tabApp.setAttribute('aria-selected', !isApi);
-  panelApi.classList.toggle('hidden', !isApi);
-  panelApp.classList.toggle('hidden', isApi);
+  const tabs = { api: [tabApi, panelApi], app: [tabApp, panelApp], keys: [tabKeys, panelKeys] };
+  for (const [name, [btn, panel]] of Object.entries(tabs)) {
+    btn.classList.toggle('active', name === tab);
+    btn.setAttribute('aria-selected', name === tab);
+    panel.classList.toggle('hidden', name !== tab);
+  }
 }
 
 function openSettings() {
@@ -444,6 +445,7 @@ modalBackdrop.addEventListener('click', closeSettings);
 // Tab switching
 tabApi.addEventListener('click', () => switchTab('api'));
 tabApp.addEventListener('click', () => switchTab('app'));
+tabKeys.addEventListener('click', () => switchTab('keys'));
 
 document.querySelectorAll('[data-preset]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -698,13 +700,69 @@ if (chatSearchInput) {
   });
 }
 
-// Global shortcut: Ctrl+K / Cmd+K focuses the search box
+// ---------- Atalhos ----------
 document.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+  if (appView.classList.contains('hidden')) return; // tela de PIN
+  const mod = e.ctrlKey || e.metaKey;
+  const key = e.key.toLowerCase();
+
+  if (e.key === 'Escape' && !settingsModal.classList.contains('hidden')) {
+    closeSettings();
+    return;
+  }
+  if (!mod) return;
+
+  if (key === 'n') { e.preventDefault(); newChatBtn.click(); }
+  else if (key === 'k') {
     e.preventDefault();
-    if (chatSearchInput) chatSearchInput.focus();
+    setSidebarCollapsed(false);
+    chatSearchInput?.focus();
+    chatSearchInput?.select();
+  }
+  else if (key === 'b') {
+    e.preventDefault();
+    setSidebarCollapsed(!appView.classList.contains('sidebar-collapsed'));
+  }
+  else if (key === ',') { e.preventDefault(); openSettings(); }
+  else if (key === 'u') { e.preventDefault(); attachBtn.click(); }
+  else if (key === '.') { e.preventDefault(); if (state.isGenerating) stopBtn.click(); }
+  else if (key === 'l') { e.preventDefault(); lockBtn.click(); }
+  else if (key === '0') { e.preventDefault(); uiZoom = 1; applyZoom(); }
+  else if (key === '=' || key === '+') { e.preventDefault(); uiZoom += 0.1; applyZoom(); }
+  else if (key === '-') { e.preventDefault(); uiZoom -= 0.1; applyZoom(); }
+    else if (key === 'e') {
+    e.preventDefault();
+    exportChat(exportFormatJson?.checked ? 'json' : 'md');
+  }
+  else if (/^[1-9]$/.test(key)) {
+    const chat = state.chats[+key - 1];
+    if (chat && !state.isGenerating && state.activeId !== chat.id) {
+      e.preventDefault();
+      switchChat(chat.id);
+    }
   }
 });
+
+// ---------- Zoom (Ctrl + scroll) ----------
+let uiZoom = parseFloat(localStorage.getItem('ui_zoom')) || 1;
+
+function applyZoom() {
+  uiZoom = Math.min(1, Math.max(0.7, Math.round(uiZoom * 10) / 10));
+  window.zoom.set(uiZoom);
+  const tb = document.getElementById('custom-titlebar');
+  tb.style.zoom = 1 / uiZoom;
+  tb.style.height = '38px';
+  document.body.style.paddingTop = (32 / uiZoom) + 'px';
+  localStorage.setItem('ui_zoom', uiZoom);
+}
+applyZoom();
+
+document.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  uiZoom += e.deltaY < 0 ? 0.1 : -0.1;
+  applyZoom();
+}, { passive: false });
 
 // ---------- Attachments ----------
 function addPendingAttachment(meta) {
@@ -854,19 +912,87 @@ function createAttachmentChipReadonly(att) {
   return chip;
 }
 
-function formatCodeBlocks(content) {
-  if (typeof content !== 'string') return content;
-  // Replace fenced code blocks ```language ... ``` with <pre><code> elements
-  return content.replace(/```(\w*)\n([\s\S]*?)\n```/g, (_, lang, code) => {
-    const cls = lang ? `language-${lang}` : '';
-    // Escape HTML entities for the code wrapper, but preserve the code content
-    const escaped = code
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-    return `<pre><code class="${cls}">${escaped}</code></pre>`;
-  });
+
+////////////////////////////////////////////////////
+const escapeHtml = (t='') => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function renderInline(text){
+  const codes=[];
+  let out=String(text).replace(/`([^`\n]+)`/g,(_,c)=>{codes.push(`<code>${escapeHtml(c)}</code>`);return `\u0000${codes.length-1}\u0000`;});
+  out=escapeHtml(out);
+  out=out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+  out=out.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/__([^_]+)__/g,'<strong>$1</strong>');
+  out=out.replace(/~~([^~]+)~~/g,'<del>$1</del>');
+  out=out.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>').replace(/(^|[^_])_([^_\n]+)_/g,'$1<em>$2</em>');
+  return out.replace(/\u0000(\d+)\u0000/g,(_,i)=>codes[+i]);
+}
+
+function renderMarkdown(src=''){
+  const lines=String(src).replace(/\r\n?/g,'\n').split('\n');
+  let html='', i=0;
+  const isBlockStart=l=>/^\s*(```|#{1,6}\s|>\s?|[-*+]\s|\d+[.)]\s|---+\s*$|\*\*\*+\s*$)/.test(l);
+  while(i<lines.length){
+    const line=lines[i];
+    if(!line.trim()){i++;continue;}
+    const fence=line.match(/^\s*```([\w+-]*)\s*$/);
+    if(fence){
+      const buf=[]; i++;
+      while(i<lines.length && !/^\s*```\s*$/.test(lines[i])) buf.push(lines[i++]);
+      i++;
+      const rows=buf.filter(l=>l.trim()).map(l=>l.split(',').map(c=>c.trim()));
+      const isCsv=fence[1]==='csv' || (!fence[1] && rows.length>1 && rows[0].length>2 && rows.every(r=>r.length===rows[0].length));
+      if(isCsv){
+        html+=`<div class="code-block"><div class="code-header">csv</div><div class="csv-wrap"><table class="csv-table"><thead><tr>${rows[0].map(c=>`<th>${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+      } else {
+        html+=`<div class="code-block"><div class="code-header">${escapeHtml(fence[1]||'código')}</div><pre><code>${escapeHtml(buf.join('\n'))}</code></pre></div>`;
+      }
+      continue;
+    }
+    const h=line.match(/^(#{1,6})\s+(.*)$/);
+    if(h){html+=`<h${h[1].length}>${renderInline(h[2])}</h${h[1].length}>`;i++;continue;}
+    if(/^\s*(---+|\*\*\*+)\s*$/.test(line)){html+='<hr>';i++;continue;}
+    if(/^\s*>\s?/.test(line)){
+      const buf=[];
+      while(i<lines.length && /^\s*>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^\s*>\s?/,''));
+      html+=`<blockquote>${renderMarkdown(buf.join('\n'))}</blockquote>`;continue;
+    }
+    if(line.includes('|') && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i+1]||'') && (lines[i+1]||'').includes('-')){
+      const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>renderInline(c.trim()));
+      html+=`<table><thead><tr>${cells(line).map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;i+=2;
+      while(i<lines.length && lines[i].includes('|') && lines[i].trim()) html+=`<tr>${cells(lines[i++]).map(c=>`<td>${c}</td>`).join('')}</tr>`;
+      html+='</tbody></table>';continue;
+    }
+    if(/^\s*([-*+]|\d+[.)])\s+/.test(line)){
+      const items=[];
+      while(i<lines.length){
+        const m=lines[i].match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+        if(m){items.push({indent:m[1].replace(/\t/g,'  ').length,ordered:/\d/.test(m[2]),text:m[3]});i++;}
+        else if(lines[i].trim() && /^\s{2,}\S/.test(lines[i]) && items.length){items[items.length-1].text+=' '+lines[i].trim();i++;}
+        else break;
+      }
+      let pos=0;
+      const build=(indent)=>{
+        const tag=items[pos].ordered?'ol':'ul'; let out=`<${tag}>`;
+        while(pos<items.length && items[pos].indent>=indent){
+          if(items[pos].indent>indent){out+=build(items[pos].indent);continue;}
+          out+=`<li>${renderInline(items[pos++].text)}`;
+          if(pos<items.length && items[pos].indent>indent) out+=build(items[pos].indent);
+          out+='</li>';
+        }
+        return out+`</${tag}>`;
+      };
+      html+=build(items[0].indent);continue;
+    }
+    const buf=[line.trim()]; i++;
+    while(i<lines.length && lines[i].trim() && !isBlockStart(lines[i])) buf.push(lines[i++].trim());
+    html+=`<p>${buf.map(renderInline).join('<br>')}</p>`;
+  }
+  return html;
+}
+
+function setMessageContent(el, content='', role='assistant'){
+  if(!el) return;
+  el.innerHTML = renderMarkdown(content);
 }
 
 function createMessageEl(role, content = '', attachments = [], msgIndex = -1) {
@@ -896,7 +1022,7 @@ function createMessageEl(role, content = '', attachments = [], msgIndex = -1) {
   const textEl = document.createElement('div');
   textEl.className = 'message-text';
   // Format code blocks within the content
-  textEl.innerHTML = formatCodeBlocks(content) || '';
+  setMessageContent(textEl, content, role);
   bubble.appendChild(textEl);
 
   wrapper.appendChild(bubble);
@@ -999,6 +1125,7 @@ function startInlineEdit(msgIndex, chat, wrapper) {
 
   const bubble = wrapper.querySelector('.message-bubble');
   const actions = wrapper.querySelector('.message-actions');
+  wrapper.style.width = Math.max(bubble.offsetWidth, 320) + 'px';
   bubble.remove();
   actions.style.display = 'none';
 
@@ -1071,6 +1198,7 @@ function cancelEdit(wrapper, msgIndex) {
   if (!msg) return;
   const editor = wrapper.querySelector('.inline-edit');
   if (editor) editor.remove();
+  wrapper.style.width = '';
   const bubble = wrapper.querySelector('.message-bubble');
   if (!bubble) {
     const { bubble: newBubble, textEl } = createMessageEl(msg.role, msg.content, msg.attachments, msgIndex);
@@ -1084,7 +1212,7 @@ function cancelEdit(wrapper, msgIndex) {
   } else {
     wrapper.querySelector('.message-actions').style.display = '';
   }
-  textEl && (bubble ? (bubble.querySelector('.message-text').textContent = msg.content || '') : null);
+  if (bubble) setMessageContent(bubble.querySelector('.message-text'), msg.content || '', msg.role);
 }
 
 async function startStreamingFromIndex(msgIndex, chat) {
@@ -1118,14 +1246,14 @@ async function startStreamingFromIndex(msgIndex, chat) {
 
     if (result.aborted) {
       if (!last.content) last.content = '(stopped)';
-      assistantText.textContent = last.content;
+      setMessageContent(assistantText, last.content);
     } else if (!result.ok) {
       last.content = `Error: ${result.error}`;
-      assistantText.textContent = last.content;
+      setMessageContent(assistantText, last.content);
       assistantBubble.classList.add('message-error');
     } else {
       if (!last.content) last.content = result.content || '';
-      assistantText.textContent = last.content;
+      setMessageContent(assistantText, last.content);
     }
 
     chat.updatedAt = new Date().toISOString();
@@ -1135,7 +1263,7 @@ async function startStreamingFromIndex(msgIndex, chat) {
   } catch (err) {
     const last = chat.messages[chat.messages.length - 1];
     last.content = `Error: ${err.message || 'Unexpected error'}`;
-    assistantText.textContent = last.content;
+    setMessageContent(assistantText, last.content);
     assistantBubble.classList.add('message-error');
   } finally {
     assistantBubble.classList.remove('is-streaming');
@@ -1163,7 +1291,7 @@ window.chat.onStream(({ requestId, delta }) => {
   if (currentBubble) {
     const textEl = currentBubble.querySelector('.message-text');
     if (textEl) {
-      textEl.textContent = last.content;
+      setMessageContent(textEl, last.content);
       scrollToBottom();
     }
   }
@@ -1255,14 +1383,14 @@ chatForm.addEventListener('submit', async (event) => {
 
     if (result.aborted) {
       if (!last.content) last.content = '(stopped)';
-      assistantText.textContent = last.content;
+      setMessageContent(assistantText, last.content);
     } else if (!result.ok) {
       last.content = `Error: ${result.error}`;
-      assistantText.textContent = last.content;
+      setMessageContent(assistantText, last.content);
       assistantBubble.classList.add('message-error');
     } else {
       if (!last.content) last.content = result.content || '';
-      assistantText.textContent = last.content;
+      setMessageContent(assistantText, last.content);
     }
 
     chat.updatedAt = new Date().toISOString();
@@ -1272,7 +1400,7 @@ chatForm.addEventListener('submit', async (event) => {
   } catch (err) {
     const last = chat.messages[chat.messages.length - 1];
     last.content = `Error: ${err.message || 'Unexpected error'}`;
-    assistantText.textContent = last.content;
+    setMessageContent(assistantText, last.content);
     assistantBubble.classList.add('message-error');
   } finally {
     assistantBubble.classList.remove('is-streaming');

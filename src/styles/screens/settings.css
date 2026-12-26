@@ -1,0 +1,170 @@
+/* ---------- Settings Tabs ---------- */
+.settings-tabs {
+  display: flex;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-xs);
+}
+
+.settings-tab {
+  padding: var(--space-xs) var(--space-md);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  cursor: pointer;
+  transition: color var(--transition), background-color var(--transition);
+  position: relative;
+}
+
+.settings-tab:hover {
+  color: var(--color-text);
+  background-color: var(--color-surface-2);
+}
+
+.settings-tab.active {
+  color: var(--color-accent);
+}
+
+.settings-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-primary);
+  border-radius: 2px 2px 0 0;
+}
+
+.settings-panel.hidden {
+  display: none;
+}
+
+.form-fieldset {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.form-legend {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  padding: 0 var(--space-xs);
+  margin-bottom: var(--space-sm);
+}
+
+/* Theme Options */
+.theme-options {
+  display: flex;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.theme-option {
+  cursor: pointer;
+}
+
+.theme-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.theme-option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-surface-2);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.theme-option input:checked + .theme-option-card {
+  border-color: var(--color-accent);
+  background: var(--color-primary-soft);
+}
+
+.theme-preview {
+  width: 32px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+}
+
+.theme-preview.default {
+  background: linear-gradient(90deg, #06b6d4 0%, #10b981 55%, #84cc16 100%);;
+}
+
+.theme-preview.light {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.theme-preview.amber {
+  background: #3b2206;
+  border-color: #d97706;
+}
+
+.theme-option-card span:last-child {
+  font-size: 0.8rem;
+  color: var(--color-text);
+}
+
+/* PIN input in settings */
+#app-pin, #app-pin-confirm {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.5em;
+  -webkit-text-security: disc;
+}
+
+/* ---------- Shortcuts ---------- */
+.shortcut-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.shortcut-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: 0.55rem 0.25rem;
+  font-size: 0.88rem;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+.shortcut-list li:last-child { border-bottom: none; }
+
+.shortcut-list kbd {
+  font-family: var(--font-mono, ui-monospace, Consolas, monospace);
+  font-size: 0.75rem;
+  padding: 0.18rem 0.45rem;
+  margin-left: 0.3rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--color-border);
+  border-bottom-width: 2px;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* =========================================================
+   (Estilos de título customizados movidos para styles/titlebar.css)
+   ========================================================= */

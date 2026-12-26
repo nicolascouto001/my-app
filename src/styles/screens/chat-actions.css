@@ -1,0 +1,122 @@
+.message-actions {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.35rem 0.15rem 0.15rem;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.message-bubble:hover + .message-actions,
+.message-actions:hover {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.msg-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: color-mix(in srgb, var(--color-surface-2) 65%, transparent);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 0.32rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 12%, transparent), 0 2px 8px rgba(0,0,0,0.25);
+  transition: border-color var(--transition), color var(--transition), background-color var(--transition), box-shadow var(--transition);
+}
+
+.msg-action-btn:hover:not(.copied) {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface-2) 55%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 18%, transparent), 0 0 12px color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.msg-action-btn.copied {
+  color: var(--color-success);
+  border-color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface-2) 60%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 12%, transparent), 0 0 12px color-mix(in srgb, var(--color-success) 35%, transparent);
+}
+
+.inline-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.message-user .inline-edit {
+  margin-left: auto;
+}
+
+.inline-edit-textarea {
+  width: 100%;
+  resize: none;
+  padding: 0.65rem 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-surface-2);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  outline: none;
+  box-sizing: border-box;
+  max-height: 300px;
+}
+
+.inline-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.message-user .inline-edit-actions {
+  justify-content: flex-end;
+}
+
+.message-assistant .inline-edit-actions {
+  justify-content: flex-start;
+}
+
+.inline-edit-btn {
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.inline-edit-btn {
+  background: color-mix(in srgb, var(--color-surface-2) 65%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+  color: var(--color-text-muted);
+}
+
+.inline-edit-btn:hover {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-primary) 22%, var(--color-surface-2) 55%);
+}
+
+.inline-edit-btn.primary {
+  background: color-mix(in srgb, var(--color-primary) 30%, var(--color-surface-2) 40%);
+  border: 1px solid var(--color-primary);
+  color: var(--color-text);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.inline-edit-btn.primary:hover {
+  filter: brightness(1.1);
+}
+

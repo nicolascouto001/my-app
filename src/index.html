@@ -6,14 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Nícolas.ai — AI Assistant</title>
 
-    <link rel="stylesheet" href="styles/variables.css" />
-    <link rel="stylesheet" href="styles/loading.css" />
-    <link rel="stylesheet" href="styles/base.css" />
-    <link rel="stylesheet" href="styles/components/card.css" />
-    <link rel="stylesheet" href="styles/components/form.css" />
-    <link rel="stylesheet" href="styles/components/button.css" />
     <link rel="stylesheet" href="styles/app.css" />
-    <link rel="stylesheet" href="styles/titlebar.css" />
   </head>
   <body>
     <!-- Loading overlay (first thing visible, removed by renderer.js) -->
@@ -245,6 +238,7 @@
         <nav class="settings-tabs" role="tablist">
           <button id="tab-api" class="settings-tab active" role="tab" aria-selected="true" data-tab="api">API</button>
           <button id="tab-app" class="settings-tab" role="tab" aria-selected="false" data-tab="app">App</button>
+          <button id="tab-keys" class="settings-tab" role="tab" aria-selected="false" data-tab="keys">Shortcuts</button>
         </nav>
 
         <div class="settings-panels">
@@ -374,7 +368,25 @@
               </div>
             </form>
           </div>
-        </div>
+          <div id="panel-keys" class="settings-panel hidden" role="tabpanel" aria-labelledby="tab-keys">
+              <ul class="shortcut-list">
+                <li><span>New chat</span><span><kbd>Ctrl</kbd><kbd>N</kbd></span></li>
+                <li><span>Search chats</span><span><kbd>Ctrl</kbd><kbd>K</kbd></span></li>
+                <li><span>Toggle sidebar</span><span><kbd>Ctrl</kbd><kbd>B</kbd></span></li>
+                <li><span>Settings</span><span><kbd>Ctrl</kbd><kbd>,</kbd></span></li>
+                <li><span>Attach file</span><span><kbd>Ctrl</kbd><kbd>U</kbd></span></li>
+                <li><span>Stop generating</span><span><kbd>Ctrl</kbd><kbd>.</kbd></span></li>
+                <li><span>Lock app</span><span><kbd>Ctrl</kbd><kbd>L</kbd></span></li>
+                <li><span>Switch chat</span><span><kbd>Ctrl</kbd><kbd>1</kbd>-<kbd>9</kbd></span></li>
+                <li><span>Send message</span><span><kbd>Enter</kbd></span></li>
+                <li><span>New line</span><span><kbd>Shift</kbd><kbd>Enter</kbd></span></li>
+                <li><span>Close settings</span><span><kbd>Esc</kbd></span></li>
+                <li><span>Zoom out</span><span><kbd>Ctrl</kbd><kbd>Scroll</kbd></span></li>
+                <li><span>Reset zoom</span><span><kbd>Ctrl</kbd><kbd>0</kbd></span></li>
+                <li><span>Export chat</span><span><kbd>Ctrl</kbd><kbd>E</kbd></span></li>
+              </ul>
+            </div>
+          </div>
       </section>
     </div>
 

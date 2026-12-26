@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const { contextBridge, ipcRenderer, webUtils, webFrame } = require('electron');
 
 //console.log('[Preload] Loading preload script...');
 
@@ -39,5 +39,10 @@ const winAPI = {
 };
 
 contextBridge.exposeInMainWorld('win', winAPI);
+
+contextBridge.exposeInMainWorld('zoom', {
+  set: (factor) => webFrame.setZoomFactor(factor),
+  get: () => webFrame.getZoomFactor(),
+});
 
 //console.log('[Preload] API exposed:', Object.keys(winAPI));
