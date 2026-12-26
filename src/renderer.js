@@ -495,12 +495,6 @@ appSettingsForm.addEventListener('submit', (event) => {
     appSettingsMessage.textContent = '';
     appSettingsMessage.style.color = '';
   }, 2000);
-
-  // Handle export
-  const exportFormat = document.querySelector('input[name="export-format"]:checked')?.value || 'json';
-  if (exportFormat === 'json' || exportFormat === 'md') {
-    exportChat(exportFormat);
-  }
 });
 
 cancelAppSettingsBtn.addEventListener('click', closeSettings);
@@ -860,6 +854,21 @@ function createAttachmentChipReadonly(att) {
   return chip;
 }
 
+function formatCodeBlocks(content) {
+  if (typeof content !== 'string') return content;
+  // Replace fenced code blocks ```language ... ``` with <pre><code> elements
+  return content.replace(/```(\w*)\n([\s\S]*?)\n```/g, (_, lang, code) => {
+    const cls = lang ? `language-${lang}` : '';
+    // Escape HTML entities for the code wrapper, but preserve the code content
+    const escaped = code
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+    return `<pre><code class="${cls}">${escaped}</code></pre>`;
+  });
+}
+
 function createMessageEl(role, content = '', attachments = [], msgIndex = -1) {
   const wrapper = document.createElement('div');
   wrapper.className = `message message-${role}`;
@@ -886,7 +895,8 @@ function createMessageEl(role, content = '', attachments = [], msgIndex = -1) {
 
   const textEl = document.createElement('div');
   textEl.className = 'message-text';
-  textEl.textContent = content || '';
+  // Format code blocks within the content
+  textEl.innerHTML = formatCodeBlocks(content) || '';
   bubble.appendChild(textEl);
 
   wrapper.appendChild(bubble);
@@ -1377,7 +1387,10 @@ function hideLoadingView() {
 // ---------- Init (mostra tela de PIN primeiro) ----------
 
 async function init() {
-  await new Promise(r => setTimeout(r, 300));
+  await Promise.all([
+    new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
+    new Promise(r => setTimeout(r, 600)),
+  ]);
   hideLoadingView();
   generateCaptcha();
   showView('auth');
