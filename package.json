@@ -1,9 +1,9 @@
 {
-  "name": "my-app",
-  "productName": "my-app",
+  "name": "Nícolas.ai",
+  "productName": "Nícolas.ai",
   "version": "1.0.0",
   "private": true,
-  "description": "My Electron application description",
+  "description": "Desktop AI assistant with PIN lock, chat history, themes and support for OpenAI-compatible APIs like OpenAI, Groq, OpenRouter and Ollama.",
   "keywords": [],
   "license": "MIT",
   "author": {

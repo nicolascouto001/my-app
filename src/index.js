@@ -21,7 +21,7 @@ const createWindow = () => {
     backgroundColor: '#0b0914',
     titleBarStyle: 'hidden',
     icon: path.join(__dirname, 'assets/favicon_io', 'favicon.ico'), // <-- AQUI
-    show: false, // mostrar após carregar
+    show: true, // mostrar após carregar
     webPreferences: {
       sandbox: false,
       preload: path.join(__dirname, 'preload.js'),
@@ -30,10 +30,11 @@ const createWindow = () => {
 
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
-    mainWindow.webContents.openDevTools(); // Auto-open DevTools for debugging
+    //mainWindow.webContents.openDevTools(); // Auto-open DevTools for debugging
   });
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
   Menu.setApplicationMenu(null);
+
 };
 
 
