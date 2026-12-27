@@ -100,15 +100,19 @@
 .sidebar-expand-btn {
   width: 30px;
   height: 30px;
+  padding: 0;
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  line-height: 0;
   background: transparent;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-text-muted);
   cursor: pointer;
   margin-right: 0.25rem;
+  margin-left: -1rem;
 }
 
 .sidebar-expand-btn:hover {
@@ -116,9 +120,15 @@
   border-color: var(--color-accent);
 }
 
+.sidebar-expand-btn > span {
+  display: inline-flex;
+  line-height: 0;
+}
+
 .sidebar-expand-btn .icon {
-  width: 15px;
-  height: 15px;
+  display: block;
+  width: 16px;
+  height: 16px;
 }
 
 .new-chat-btn {
@@ -219,8 +229,8 @@
 }
 
 .chat-item-delete:hover {
-  background-color: var(--color-danger-soft);
-  color: var(--color-danger);
+  background-color: var(--color-border);
+  color: var(--color-text);
 }
 
 .chat-item-delete .icon {
@@ -243,3 +253,38 @@
   padding: 0.55rem 0.75rem;
 }
 
+.chat-item-pin { display: inline-flex; color: var(--color-accent); flex-shrink: 0; }
+.chat-item-pin .icon { width: 12px; height: 12px; }
+
+.chat-menu {
+  position: fixed;
+  z-index: 999;
+  min-width: 160px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.chat-menu button {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .45rem .6rem;
+  background: none; border: none; border-radius: 5px;
+  color: var(--color-text); font-size: .82rem;
+  cursor: pointer; text-align: left;
+}
+.chat-menu button:hover { background: var(--color-border); }
+.chat-menu button.danger:hover { background: var(--color-danger-soft); color: var(--color-danger); }
+.chat-menu .icon { width: 14px; height: 14px; }
+
+.chat-item-rename {
+  flex: 1; min-width: 0;
+  padding: .15rem .35rem;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-primary);
+  border-radius: 5px;
+  color: var(--color-text);
+  font: inherit; outline: none;
+}

@@ -76,5 +76,29 @@
   justify-content: flex-end;
   gap: var(--space-sm);
   margin-top: var(--space-sm);
+  position: sticky;
+  bottom: 0;
+  padding: var(--space-sm) 0 0;
+  background: var(--color-surface, var(--color-bg));
 }
 
+/* +++++++++++++++++++++++++++++++++++++++++++++++ */
+
+#settings-modal .modal-card {
+  width: min(480px, 100%);
+  max-height: min(600px, 82dvh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#settings-modal .modal-header,
+#settings-modal .settings-tabs {
+  flex: none;
+}
+
+#settings-modal .settings-panels {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}

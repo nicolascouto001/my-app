@@ -7,8 +7,7 @@
   pointer-events: none;
 }
 
-.message-bubble:hover + .message-actions,
-.message-actions:hover {
+.message:hover .message-actions {
   opacity: 1;
   pointer-events: auto;
 }
@@ -120,3 +119,7 @@
   filter: brightness(1.1);
 }
 
+.inline-edit-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

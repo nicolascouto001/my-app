@@ -29,6 +29,11 @@ const ICONS = {
   copy: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
   search: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
   delete: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
+  dots: `<svg class="icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`,
+  pin: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>`,
+  edit: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`,
+  check: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+
 };
 
 
@@ -220,21 +225,7 @@ function restoreSidebarState() {
 }
 
 // ---------- Auto-title por categoria ----------
-const CATEGORY_RULES = [
-  { label: 'Pergunta de matemática', re: /(\d+|[+\-*/=÷x]|equa|fórmula|formula|cálcul|calcul|álg|álgeb|algeb|soma|subtra|mult|divis|integra|deriva)/i },
-  { label: 'Ajuda de código', re: /(codigo|código|code|debug|função|funcao|function|script|api|json|html|css|javascript|python|typescript|erro|error|bug|compil)/i },
-  { label: 'Escrita criativa', re: /(poem|poe|história|historia|story|roteiro|script|redija|texto|escreva|crie|ideia|imagestorm|copywrit)/i },
-  { label: 'Tradução', re: /(tradu|traduz|traduzir|translate|english|inglês|ingres|espanhol|francês|francais|portugu|alemão|alemao)/i },
-  { label: 'Resumo / análise', re: /(resum|summar|analis|analyz|expliqu|explain|compar|compil|aponte|identific)/i },
-];
 
-function categorizePrompt(text) {
-  if (!text) return 'Novo chat';
-  for (const rule of CATEGORY_RULES) {
-    if (rule.re.test(text)) return rule.label;
-  }
-  return 'Conversa geral';
-}
 
 function chatDisplayName(chat, index) {
   const label = chat.title || 'Novo chat';
@@ -582,6 +573,7 @@ function renderSidebar() {
   }
 
   const sorted = [...state.chats].sort((a, b) => {
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
     const ta = new Date(a.updatedAt || 0).getTime();
     const tb = new Date(b.updatedAt || 0).getTime();
     return tb - ta;
@@ -601,22 +593,31 @@ function renderSidebar() {
     const chat = filtered[i];
     const li = document.createElement('li');
     li.className = 'chat-item' + (chat.id === state.activeId ? ' active' : '');
+    li.dataset.id = chat.id;
 
     const titleEl = document.createElement('span');
     titleEl.className = 'chat-item-title';
     titleEl.textContent = chat.title || 'Novo chat';
 
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className = 'chat-item-delete';
-    delBtn.innerHTML = ICONS.x;
-    delBtn.setAttribute('aria-label', 'Delete chat');
-    delBtn.addEventListener('click', (e) => {
+    const menuBtn = document.createElement('button');
+    menuBtn.type = 'button';
+    menuBtn.className = 'chat-item-delete';
+    menuBtn.innerHTML = ICONS.dots;
+    menuBtn.setAttribute('aria-label', 'Opções do chat');
+    menuBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      handleDeleteChat(chat.id);
+      openChatMenu(chat, menuBtn);
     });
 
-    li.append(titleEl, delBtn);
+    if (chat.pinned) {
+      const pinEl = document.createElement('span');
+      pinEl.className = 'chat-item-pin';
+      pinEl.innerHTML = ICONS.pin;
+      li.append(pinEl, titleEl, menuBtn);
+    } else {
+      li.append(titleEl, menuBtn);
+    }
+
     li.addEventListener('click', () => {
       if (state.isGenerating) return;
       if (state.activeId === chat.id) return;
@@ -626,6 +627,86 @@ function renderSidebar() {
     chatList.appendChild(li);
   }
 }
+
+let chatMenuEl = null;
+
+function closeChatMenu() {
+  chatMenuEl?.remove();
+  chatMenuEl = null;
+}
+
+function openChatMenu(chat, btn) {
+  const jaAberto = chatMenuEl?.dataset.id === chat.id;
+  closeChatMenu();
+  if (jaAberto) return;
+
+  const menu = document.createElement('div');
+  menu.className = 'chat-menu';
+  menu.dataset.id = chat.id;
+  menu.innerHTML = `
+    <button data-action="rename">${ICONS.edit} Rename</button>
+    <button data-action="pin">${ICONS.pin} ${chat.pinned ? 'Unpin' : 'Pin'}</button>
+    <button data-action="delete" class="danger">${ICONS.delete} Delete</button>`;
+
+  document.body.appendChild(menu);
+  const r = btn.getBoundingClientRect();
+  menu.style.top = Math.min(r.bottom + 4, innerHeight - menu.offsetHeight - 8) + 'px';
+  menu.style.left = (r.right - menu.offsetWidth) + 'px';
+  chatMenuEl = menu;
+
+  menu.addEventListener('click', async (e) => {
+    const action = e.target.closest('button')?.dataset.action;
+    if (!action) return;
+    closeChatMenu();
+    if (action === 'delete') handleDeleteChat(chat.id);
+    if (action === 'pin') {
+      chat.pinned = !chat.pinned;
+      await persistChatsNow();
+      renderSidebar();
+    }
+    if (action === 'rename') startRenameChat(chat);
+  });
+}
+
+function startRenameChat(chat) {
+  const li = chatList.querySelector(`[data-id="${chat.id}"]`);
+  const titleEl = li?.querySelector('.chat-item-title');
+  if (!titleEl) return;
+
+  const input = document.createElement('input');
+  input.className = 'chat-item-rename';
+  input.value = chat.title || '';
+  titleEl.replaceWith(input);
+  input.focus();
+  input.select();
+
+  let done = false;
+  const finish = async (save) => {
+    if (done) return;
+    done = true;
+    if (save && input.value.trim()) {
+      chat.title = input.value.trim();
+      await persistChatsNow();
+    }
+    renderSidebar();
+    renderActiveChat();
+  };
+
+  input.addEventListener('click', (e) => e.stopPropagation());
+  input.addEventListener('blur', () => finish(true));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') finish(true);
+    if (e.key === 'Escape') finish(false);
+  });
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.chat-menu')) closeChatMenu();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeChatMenu();
+});
+chatList.addEventListener('scroll', closeChatMenu);
 
 async function handleDeleteChat(id) {
   if (state.isGenerating) return;
@@ -700,11 +781,19 @@ if (chatSearchInput) {
   });
 }
 
-// ---------- Atalhos ----------
+// ---------- Shortcuts ----------
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'F11') {
+    e.preventDefault();
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+    return;
+  }
   if (appView.classList.contains('hidden')) return; // tela de PIN
   const mod = e.ctrlKey || e.metaKey;
   const key = e.key.toLowerCase();
+
+
 
   if (e.key === 'Escape' && !settingsModal.classList.contains('hidden')) {
     closeSettings();
@@ -990,9 +1079,134 @@ function renderMarkdown(src=''){
   return html;
 }
 
-function setMessageContent(el, content='', role='assistant'){
-  if(!el) return;
+function setMessageContent(el, content = '', role = 'assistant') {
+  if (!el) return;
   el.innerHTML = renderMarkdown(content);
+  if (!state.isGenerating) addCodeCopyButtons(el);
+}
+
+function highlightCode(code) {
+  const pattern = /(<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|#[^\n]*|\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`]*`)|(#[0-9a-fA-F]{3,8}\b|\b\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw|dvh|ms|s)?\b)|\b(import|from|def|class(?!\s*=)|return|if|elif|else|for|while|try|except|finally|with|as|pass|break|continue|lambda|yield|raise|in|is|not|and|or|None|True|False|const|let|var|function|new|await|async|switch|case|default|typeof|instanceof|this|null|undefined|true|false|int|float|double|char|bool|public|private|static|void|include|using|namespace|struct|enum)\b|\b([A-Za-z_]\w*)(?=\s*\()|(<!DOCTYPE[^>]*>|<\/?[A-Za-z][\w-]*|\/?>)|\b([A-Za-z-]+)(?==)|(--[\w-]+|[a-z-]+)(?=\s*:)|(@[\w-]+)|(::[\w-]+|:(?:hover|focus|active|visited|root|first-child|last-child|nth-child|not|is|where|has|checked|disabled|enabled|empty|required|before|after)(?:\([^)]*\))?)|^(\s*(?:[.#:]?[\w-]+|\*)(?:[.#:][\w-]+)*(?:\s*[>+~]\s*(?:[.#:]?[\w-]+|\*))*(?:\s+[\w.#:-]+)*)(?=\s*\{)/gm;
+
+  const text = code.textContent;
+  let html = '';
+  let last = 0;
+  let m;
+
+  while ((m = pattern.exec(text)) !== null) {
+    html += escapeHtml(text.slice(last, m.index));
+
+    const cls = m[1] ? 'tok-comment'
+      : m[2] ? 'tok-string'
+      : m[3] ? 'tok-number'
+      : m[4] ? 'tok-keyword'
+      : m[5] ? 'tok-function'
+      : m[6] ? 'tok-tag'
+      : m[7] ? 'tok-attr'
+      : m[8] ? 'tok-property'
+      : m[9] ? 'tok-keyword'
+      : m[10] ? 'tok-selector'
+      : 'tok-selector';
+
+    html += `<span class="${cls}">${escapeHtml(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+
+  html += escapeHtml(text.slice(last));
+  code.innerHTML = html;
+}
+
+function addCodeCopyButtons(el) {
+  el.querySelectorAll('.code-block').forEach((block) => {
+    const header = block.querySelector('.code-header');
+    const code = block.querySelector('pre code');
+    if (!header || !code || header.querySelector('.code-copy-btn')) return;
+    highlightCode(code);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy-btn';
+    btn.innerHTML = ICONS.copy;
+    btn.title = 'Copy code';
+    btn.setAttribute('aria-label', 'Copy code');
+
+    btn.addEventListener('click', async () => {
+      const ok = await copyToClipboard(code.textContent);
+      if (!ok) return;
+      btn.innerHTML = ICONS.check;
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.innerHTML = ICONS.copy;
+        btn.classList.remove('copied');
+      }, 1500);
+    });
+
+    header.appendChild(btn);
+
+    const lang = header.textContent.trim().toLowerCase();
+    const isHtml = lang === 'html' || /^\s*(<!doctype html|<html[\s>])/i.test(code.textContent);
+
+    if (isHtml) {
+      const pre = block.querySelector('pre');
+      const frame = document.createElement('iframe');
+      frame.className = 'code-preview-frame hidden';
+      frame.setAttribute('sandbox', 'allow-scripts');
+      block.appendChild(frame);
+
+      const previewBtn = document.createElement('button');
+      previewBtn.type = 'button';
+      previewBtn.className = 'code-preview-btn';
+      previewBtn.textContent = 'Preview';
+
+      previewBtn.addEventListener('click', () => {
+        const showing = !frame.classList.contains('hidden');
+        if (showing) {
+          frame.classList.add('hidden');
+          pre.classList.remove('hidden');
+          previewBtn.textContent = 'Preview';
+        } else {
+          frame.srcdoc = code.textContent;
+          frame.classList.remove('hidden');
+          pre.classList.add('hidden');
+          previewBtn.textContent = 'Code';
+        }
+      });
+
+      header.insertBefore(previewBtn, btn);
+    }
+    const downloadBtn = document.createElement('button');
+    downloadBtn.type = 'button';
+    downloadBtn.className = 'code-copy-btn';
+    downloadBtn.innerHTML = document.querySelector('#export-btn .icon')?.innerHTML || 'Download';
+    downloadBtn.title = 'Download';
+    downloadBtn.setAttribute('aria-label', 'Download code');
+    downloadBtn.style.marginRight = '6px';
+
+    downloadBtn.addEventListener('click', () => {
+      const extMap = {
+        javascript: 'js',
+        typescript: 'ts',
+        python: 'py',
+        'c++': 'cpp',
+        'c#': 'cs',
+        markdown: 'md',
+        shell: 'sh',
+        bash: 'sh',
+      };
+      const ext = extMap[lang] || lang || 'txt';
+      const name = ext === 'html' ? 'index.html' : `code.${ext}`;
+
+      const blob = new Blob([code.textContent], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    header.insertBefore(downloadBtn, btn);
+  });
 }
 
 function createMessageEl(role, content = '', attachments = [], msgIndex = -1) {
@@ -1035,7 +1249,7 @@ function createMessageEl(role, content = '', attachments = [], msgIndex = -1) {
   copyBtn.className = 'msg-action-btn';
   copyBtn.setAttribute('aria-label', 'Copy message');
   copyBtn.title = 'Copy';
-  copyBtn.innerHTML = `<span class="msg-action-label">Copy</span>`;
+  copyBtn.innerHTML = ICONS.copy;
   copyBtn.addEventListener('click', async () => {
     const chat = getActiveChat();
     if (!chat || state.isGenerating) return;
@@ -1043,12 +1257,10 @@ function createMessageEl(role, content = '', attachments = [], msgIndex = -1) {
     if (!msg) return;
     const ok = await copyToClipboard(msg.content || '');
     if (ok) {
-      const label = copyBtn.querySelector('.msg-action-label');
-      const original = 'Copy';
-      label.textContent = 'Copied';
+      copyBtn.innerHTML = ICONS.check;
       copyBtn.classList.add('copied');
       setTimeout(() => {
-        label.textContent = original;
+        copyBtn.innerHTML = ICONS.copy;
         copyBtn.classList.remove('copied');
       }, 1500);
     }
@@ -1061,7 +1273,7 @@ function createMessageEl(role, content = '', attachments = [], msgIndex = -1) {
     editBtn.className = 'msg-action-btn';
     editBtn.setAttribute('aria-label', 'Edit message');
     editBtn.title = 'Edit';
-    editBtn.innerHTML = `<span class="msg-action-label">Edit</span>`;
+    editBtn.innerHTML = ICONS.edit;
     editBtn.addEventListener('click', () => {
       const chat = getActiveChat();
       if (!chat || state.isGenerating) return;
@@ -1150,6 +1362,7 @@ function startInlineEdit(msgIndex, chat, wrapper) {
   sendBtnEdit.type = 'button';
   sendBtnEdit.className = 'inline-edit-btn primary';
   sendBtnEdit.textContent = 'Send';
+  sendBtnEdit.disabled = true;
   sendBtnEdit.setAttribute('aria-label', 'Send edited message');
 
   editorActions.append(cancelBtn, sendBtnEdit);
@@ -1162,14 +1375,15 @@ function startInlineEdit(msgIndex, chat, wrapper) {
     cancelEdit(wrapper, msgIndex);
   });
 
-  textarea.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      sendBtnEdit.click();
-    }
-    if (event.key === 'Escape') {
-      cancelEdit(wrapper, msgIndex);
-    }
+  textarea.addEventListener('input', () => {
+    sendBtnEdit.disabled =
+      !textarea.value.trim() ||
+      textarea.value.trim() === (msg.content || '').trim();
+
+    const lines = Math.max(2, textarea.value.split('\n').length);
+    textarea.rows = lines;
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 300) + 'px';
   });
 
   sendBtnEdit.addEventListener('click', async () => {
@@ -1268,12 +1482,41 @@ async function startStreamingFromIndex(msgIndex, chat) {
   } finally {
     assistantBubble.classList.remove('is-streaming');
     state.currentRequestId = null;
+    flushStream();
     setGenerating(false);
+    addCodeCopyButtons(assistantText);
     renderMessages();
     chatInput.focus();
   }
 }
 
+
+
+let streamQueue = '';
+let streamShown = '';
+let streamTimer = null;
+
+function pumpStream(textEl) {
+  if (streamTimer) return;
+  streamTimer = setInterval(() => {
+    if (!streamQueue) {
+      clearInterval(streamTimer);
+      streamTimer = null;
+      return;
+    }
+    streamShown += streamQueue.slice(0, 4);
+    streamQueue = streamQueue.slice(4);
+    setMessageContent(textEl, streamShown);
+    scrollToBottom();
+  }, 16);
+}
+
+function flushStream() {
+  clearInterval(streamTimer);
+  streamTimer = null;
+  streamQueue = '';
+  streamShown = '';
+}
 
 // ---------- Streaming ----------
 window.chat.onStream(({ requestId, delta }) => {
@@ -1285,15 +1528,13 @@ window.chat.onStream(({ requestId, delta }) => {
   if (!last || last.role !== 'assistant') return;
 
   last.content += delta;
+  streamQueue += delta;
 
   const bubbles = messagesEl.querySelectorAll('.message-assistant .message-bubble');
   const currentBubble = bubbles[bubbles.length - 1];
   if (currentBubble) {
     const textEl = currentBubble.querySelector('.message-text');
-    if (textEl) {
-      setMessageContent(textEl, last.content);
-      scrollToBottom();
-    }
+    if (textEl) pumpStream(textEl);
   }
 });
 
@@ -1310,20 +1551,45 @@ function setGenerating(generating) {
   });
 }
 
-function autoTitleFromChat(chat) {
+async function autoTitleFromChat(chat) {
   if (!chat || chat.title !== 'New Chat') return;
+
   const firstUser = chat.messages.find((m) => m.role === 'user');
-  if (firstUser) {
-    const text = (firstUser.content || '').trim().replace(/\s+/g, ' ');
-    const label = text || firstUser.attachments?.[0]?.name || '';
-    if (label) {
-      // Define a categoria a partir do primeiro prompt
-      const category = categorizePrompt(label);
-      chat.title = category;
-      const idx = state.chats.findIndex((c) => c.id === chat.id);
-      chatTitle.textContent = chatDisplayName(chat, idx);
-    }
-  }
+  const firstAssistant = chat.messages.find((m) => m.role === 'assistant');
+  if (!firstUser) return;
+
+  const settings = getSettings();
+  if (!settings.baseUrl || !settings.model) return;
+
+  try {
+    const result = await window.chat.send({
+      requestId: uuid(),
+      messages: [
+        {
+          role: 'system',
+          content: 'Create a short chat title, maximum 5 words, in the same language as the user. Reply with only the title, no quotes, no period at the end.'
+        },
+        {
+          role: 'user',
+          content: `User: ${(firstUser.content || '').slice(0, 500)}\n\nAssistant: ${(firstAssistant?.content || '').slice(0, 500)}`
+        }
+      ],
+      config: settings,
+    });
+
+    const title = (result.content || '')
+      .trim()
+      .replace(/^["']|["'.]$/g, '')
+      .slice(0, 50);
+
+    if (!title || chat.title !== 'New Chat') return;
+
+    chat.title = title;
+    const idx = state.chats.findIndex((c) => c.id === chat.id);
+    chatTitle.textContent = chatDisplayName(chat, idx);
+    renderSidebar();
+    await persistChatsNow();
+  } catch {}
 }
 
 // ---------- Send ----------
@@ -1405,7 +1671,9 @@ chatForm.addEventListener('submit', async (event) => {
   } finally {
     assistantBubble.classList.remove('is-streaming');
     state.currentRequestId = null;
+    flushStream();
     setGenerating(false);
+    addCodeCopyButtons(assistantText);
     chatInput.focus();
   }
 });
