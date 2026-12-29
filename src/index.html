@@ -212,6 +212,16 @@
                 placeholder="Message Nícolas.ai... (Enter to send, Shift+Enter for new line)"
               ></textarea>
 
+              <div class="effort-wrap">
+                <button id="effort-btn" type="button" class="effort-btn">Auto</button>
+                <div id="effort-popup" class="effort-popup hidden">
+                  <button type="button" data-effort="auto">Auto</button>
+                  <button type="button" data-effort="low">Low</button>
+                  <button type="button" data-effort="medium">Medium</button>
+                  <button type="button" data-effort="high">High</button>
+                  <button type="button" data-effort="ultra" id="effort-ultra">Ultra</button>
+                </div>
+              </div>
               <button id="send-btn" type="submit" class="btn btn-gradient send-btn" aria-label="Send">
                 <span id="icon-send"></span>
               </button>
@@ -226,6 +236,29 @@
       </section>
     </main>
 
+    <!-- announcement-modal -->
+    <div id="announcement-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop" id="announcement-backdrop"></div>
+      <section class="modal-card announcement-card">
+        <div class="announcement-hero">
+          <video class="announcement-hero-img" src="assets/Videos/example.mp4" autoplay muted loop playsinline></video>
+          <span class="announcement-badge">New</span>
+          <h2>What's new</h2>
+          <p>Code blocks now have syntax colors, download and HTML preview.</p>
+        </div>
+        <div class="announcement-body">
+          <h3>Highlights</h3>
+          <ul>
+            <li>Preview HTML without leaving the chat</li>
+            <li>Download code with the right extension</li>
+            <li>AI now names your chats</li>
+          </ul>
+          <div class="modal-actions">
+            <button id="announcement-close-btn" type="button" class="btn btn-primary">Got it</button>
+          </div>
+        </div>
+      </section>
+    </div>
     <!-- SETTINGS MODAL -->
     <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
       <div class="modal-backdrop" id="modal-backdrop"></div>
@@ -282,9 +315,8 @@
                 <input class="form-input" type="text" id="model" placeholder="gpt-4o-mini" required />
               </div>
 
-              <p id="settings-message" class="form-message" role="alert"></p>
-
               <div class="modal-actions">
+                <p id="settings-message" class="form-message" role="alert"></p>
                 <button type="button" id="cancel-settings-btn" class="btn btn-ghost">Cancel</button>
                 <button type="submit" class="btn btn-gradient">Save</button>
               </div>
@@ -357,14 +389,44 @@
                       </span>
                     </label>
                   </div>
+                  <div class="form-group sound-row">
+                    <div>
+                      <label class="form-label" for="sound-toggle">All sounds</label>
+                      <p class="sound-hint">Turn every sound on or off.</p>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="sound-toggle" checked />
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
+                  <div class="form-group sound-row">
+                    <div>
+                      <label class="form-label" for="sound-done-toggle">Response ready</label>
+                      <p class="sound-hint">Play a sound when a response finishes.</p>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="sound-done-toggle" checked />
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
+                  <div class="form-group sound-row">
+                    <div>
+                      <label class="form-label" for="sound-error-toggle">Errors</label>
+                      <p class="sound-hint">Play a sound when an error happens.</p>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="sound-error-toggle" checked />
+                      <span class="switch-track"></span>
+                    </label>
+                  </div>
                 </div>
-              </fieldset>
-
-              <p id="app-settings-message" class="form-message" role="alert"></p>
+              </fieldset>   
 
               <div class="modal-actions">
+                <p id="app-settings-message" class="form-message" role="alert"></p>
                 <button type="button" id="cancel-app-settings-btn" class="btn btn-ghost">Cancel</button>
                 <button type="submit" class="btn btn-gradient">Save</button>
+                
               </div>
             </form>
           </div>

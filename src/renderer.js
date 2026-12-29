@@ -33,8 +33,34 @@ const ICONS = {
   pin: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>`,
   edit: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`,
   check: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+  regenerate: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
 
 };
+
+let audioCtx = null;
+function playSound(type) {
+  if (localStorage.getItem('ai_sound') === 'off') return;
+  if (type === 'done' && localStorage.getItem('ai_sound_done') === 'off') return;
+  if (type === 'error' && localStorage.getItem('ai_sound_error') === 'off') return;
+  try {
+    audioCtx = audioCtx || new AudioContext();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const notes = type === 'error' ? [220, 160] : [880, 1320];
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type === 'error' ? 'triangle' : 'sine';
+      osc.frequency.value = freq;
+      const start = audioCtx.currentTime + i * 0.09;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.05, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + 0.2);
+    });
+  } catch {}
+}
 
 
 // ---------- Inject static icons ----------
@@ -103,12 +129,21 @@ const chatForm = document.getElementById('chat-form');
 const chatInput = document.getElementById('chat-input');
 const sendBtn = document.getElementById('send-btn');
 const stopBtn = document.getElementById('stop-btn');
+const effortBtn = document.getElementById('effort-btn');
+const effortPopup = document.getElementById('effort-popup');
+let reasoningEffort = localStorage.getItem('ai_effort') || 'auto';
 const attachBtn = document.getElementById('attach-btn');
 const pendingAttachmentsEl = document.getElementById('pending-attachments');
+
 
 // History menu refs
 const chatHistoryMenu = document.getElementById('chat-history-menu');
 const chatSearchInput = document.getElementById('chat-search-input');
+
+const announcementModal = document.getElementById('announcement-modal');
+const announcementBackdrop = document.getElementById('announcement-backdrop');
+const announcementCloseBtn = document.getElementById('announcement-close-btn');
+const ANNOUNCEMENT_VERSION = 'v1';
 
 const settingsModal = document.getElementById('settings-modal');
 const modalBackdrop = document.getElementById('modal-backdrop');
@@ -198,7 +233,22 @@ function showView(view) {
   const isApp = view === 'app';
   authView.classList.toggle('hidden', isApp);
   appView.classList.toggle('hidden', !isApp);
+  if (isApp) maybeShowAnnouncement();
 }
+
+function maybeShowAnnouncement() {
+  //localStorage.removeItem('announcement_seen'); // DEBUG
+  if (localStorage.getItem('announcement_seen') === ANNOUNCEMENT_VERSION) return;
+  announcementModal.classList.remove('hidden');
+}
+
+function closeAnnouncement() {
+  announcementModal.classList.add('hidden');
+  localStorage.setItem('announcement_seen', ANNOUNCEMENT_VERSION);
+}
+
+announcementCloseBtn.addEventListener('click', closeAnnouncement);
+announcementBackdrop.addEventListener('click', closeAnnouncement);
 
 // ---------- Sidebar toggle ----------
 function setSidebarCollapsed(collapsed) {
@@ -244,11 +294,10 @@ function generateCaptcha() {
 }
 
 if (captchaForm) {
-  captchaForm.addEventListener('submit', (event) => {
-    //console.log('Form submit event fired');
-    event.preventDefault();
-    const answer = captchaAnswer?.value?.trim() || '';
-    const expectedPin = getPin();
+    captchaForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const answer = captchaAnswer?.value?.trim() || '';
+      const expectedPin = getPin();
 
     //console.log('PIN attempt:', { answer, answerLength: answer.length, expectedPin });
 
@@ -370,6 +419,9 @@ function getAppSettings() {
   return {
     pin: localStorage.getItem('ai_pin') || '0000',
     theme: localStorage.getItem('ai_theme') || 'default',
+    sound: localStorage.getItem('ai_sound') !== 'off',
+    soundDone: localStorage.getItem('ai_sound_done') !== 'off',
+    soundError: localStorage.getItem('ai_sound_error') !== 'off',
   };
 }
 
@@ -377,6 +429,9 @@ function saveAppSettings(s) {
   if (s.pin !== undefined) localStorage.setItem('ai_pin', s.pin || '0000');
   if (s.theme) localStorage.setItem('ai_theme', s.theme);
   applyTheme(s.theme);
+  if (s.sound !== undefined) localStorage.setItem('ai_sound', s.sound ? 'on' : 'off');
+  if (s.soundDone !== undefined) localStorage.setItem('ai_sound_done', s.soundDone ? 'on' : 'off');
+  if (s.soundError !== undefined) localStorage.setItem('ai_sound_error', s.soundError ? 'on' : 'off');
 }
 
 function applyTheme(theme) {
@@ -414,6 +469,11 @@ function openSettings() {
   appPinConfirmInput.value = '';
   const themeRadio = document.querySelector(`input[name="theme"][value="${as.theme}"]`);
   if (themeRadio) themeRadio.checked = true;
+  document.getElementById('sound-toggle').checked = as.sound;
+  document.getElementById('sound-done-toggle').checked = as.soundDone;
+  document.getElementById('sound-error-toggle').checked = as.soundError;
+  [soundDoneToggle, soundErrorToggle].forEach((t) => { t.disabled = !as.sound; });
+  pinMessage.textContent = '';
   pinMessage.textContent = '';
   appSettingsMessage.textContent = '';
 
@@ -429,6 +489,18 @@ function closeSettings() {
 }
 
 settingsBtn.addEventListener('click', openSettings);
+const soundToggle = document.getElementById('sound-toggle');
+const soundDoneToggle = document.getElementById('sound-done-toggle');
+const soundErrorToggle = document.getElementById('sound-error-toggle');
+
+function syncSoundToggles() {
+  [soundDoneToggle, soundErrorToggle].forEach((t) => {
+    t.checked = soundToggle.checked;
+    t.disabled = !soundToggle.checked;
+  });
+}
+soundToggle.addEventListener('change', syncSoundToggles);
+
 closeSettingsBtn.addEventListener('click', closeSettings);
 cancelSettingsBtn.addEventListener('click', closeSettings);
 modalBackdrop.addEventListener('click', closeSettings);
@@ -457,7 +529,9 @@ settingsForm.addEventListener('submit', (event) => {
   if (!model) return (settingsMessage.textContent = 'Model is required.');
 
   saveSettings({ baseUrl, apiKey, model });
-  closeSettings();
+  settingsMessage.textContent = 'Saved!';
+  settingsMessage.style.color = 'var(--color-success)';
+  setTimeout(closeSettings, 300);
 });
 
 // App settings form
@@ -467,7 +541,12 @@ appSettingsForm.addEventListener('submit', (event) => {
   const pinConfirm = appPinConfirmInput.value.trim();
   const theme = document.querySelector('input[name="theme"]:checked')?.value || 'default';
 
-  const settingsToSave = { theme };
+  const settingsToSave = {
+    theme,
+    sound: document.getElementById('sound-toggle').checked,
+    soundDone: document.getElementById('sound-done-toggle').checked,
+    soundError: document.getElementById('sound-error-toggle').checked,
+  };
 
   // Only update PIN if user entered a new one
   if (pin) {
@@ -484,10 +563,7 @@ appSettingsForm.addEventListener('submit', (event) => {
   saveAppSettings(settingsToSave);
   appSettingsMessage.textContent = 'Saved!';
   appSettingsMessage.style.color = 'var(--color-success)';
-  setTimeout(() => {
-    appSettingsMessage.textContent = '';
-    appSettingsMessage.style.color = '';
-  }, 2000);
+  setTimeout(closeSettings, 300);
 });
 
 cancelAppSettingsBtn.addEventListener('click', closeSettings);
@@ -1017,7 +1093,24 @@ function renderInline(text){
 }
 
 function renderMarkdown(src=''){
-  const lines=String(src).replace(/\r\n?/g,'\n').split('\n');
+  src = String(src)
+    .replace(/\\\[([\s\S]*?)\\\]/g, '$1')
+    .replace(/\\\(([\s\S]*?)\\\)/g, '$1')
+    .replace(/\\text\{([^}]*)\}/g, '$1')
+    .replace(/\\binom\{([^}]*)\}\{([^}]*)\}/g, 'C($1, $2)')
+    .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)')
+    .replace(/\\ge/g, '≥').replace(/\\le/g, '≤')
+    .replace(/\\times/g, '×').replace(/\\cdot/g, '·')
+    .replace(/\\to/g, '→')
+    .replace(/\\Rightarrow/g, '⇒').replace(/\\neq/g, '≠')
+    .replace(/\\in/g, '∈').replace(/\\notin/g, '∉')
+    .replace(/\\qquad|\\quad/g, ' ')
+    .replace(/\\\{/g, '{').replace(/\\\}/g, '}')
+    .replace(/\\[;,:!]/g, ' ')
+    .replace(/\\rightarrow/g, '→').replace(/\\dots|\\ldots/g, '…')
+    .replace(/\\([a-zA-Z]+)/g, '$1');
+  const lines=src.replace(/\r\n?/g,'\n').split('\n');
+
   let html='', i=0;
   const isBlockStart=l=>/^\s*(```|#{1,6}\s|>\s?|[-*+]\s|\d+[.)]\s|---+\s*$|\*\*\*+\s*$)/.test(l);
   while(i<lines.length){
@@ -1266,6 +1359,36 @@ function createMessageEl(role, content = '', attachments = [], msgIndex = -1) {
     }
   });
   actions.appendChild(copyBtn);
+  if (role === 'assistant') {
+    const regenBtn = document.createElement('button');
+    regenBtn.type = 'button';
+    regenBtn.className = 'msg-action-btn';
+    regenBtn.setAttribute('aria-label', 'Regenerate message');
+    regenBtn.title = 'Regenerate';
+    regenBtn.innerHTML = ICONS.regenerate;
+    regenBtn.addEventListener('click', async () => {
+      const chat = getActiveChat();
+      if (!chat || state.isGenerating) return;
+      const msgIndex = parseInt(wrapper.dataset.msgIndex);
+
+      let userIndex = msgIndex - 1;
+      while (userIndex >= 0 && chat.messages[userIndex].role !== 'user') userIndex--;
+      if (userIndex < 0) return;
+
+      const hasAfter = msgIndex < chat.messages.length - 1;
+      const ok = confirm(hasAfter
+        ? 'Regenerar esta resposta? Ela e tudo que veio depois serão apagados.'
+        : 'Regenerar esta resposta? A atual será substituída.');
+      if (!ok) return;
+
+      chat.messages.splice(userIndex + 1);
+      chat.updatedAt = new Date().toISOString();
+      await persistChatsNow();
+      renderMessages();
+      startStreamingFromIndex(userIndex, chat);
+    });
+    actions.appendChild(regenBtn);
+  }
 
   if (role === 'user') {
     const editBtn = document.createElement('button');
@@ -1330,6 +1453,28 @@ function appendMessageEl(role, content = '', attachments = []) {
 function scrollToBottom() {
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
+
+function renderEffort() {
+  effortBtn.textContent = reasoningEffort[0].toUpperCase() + reasoningEffort.slice(1);
+  effortPopup.querySelectorAll('button').forEach((b) =>
+    b.classList.toggle('active', b.dataset.effort === reasoningEffort));
+  // Ultra só aparece em modelo que aceita xhigh
+  document.getElementById('effort-ultra').classList.toggle('hidden',
+    !/gpt-5|codex/i.test(getSettings().model));
+}
+effortBtn.addEventListener('click', () => { renderEffort(); effortPopup.classList.toggle('hidden'); });
+effortPopup.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-effort]');
+  if (!btn) return;
+  reasoningEffort = btn.dataset.effort;
+  localStorage.setItem('ai_effort', reasoningEffort);
+  effortPopup.classList.add('hidden');
+  renderEffort();
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.effort-wrap')) effortPopup.classList.add('hidden');
+});
+renderEffort();
 
 function startInlineEdit(msgIndex, chat, wrapper) {
   const msg = chat.messages[msgIndex];
@@ -1453,7 +1598,7 @@ async function startStreamingFromIndex(msgIndex, chat) {
     const result = await window.chat.send({
       requestId,
       messages: payloadMessages,
-      config: settings,
+      config: { ...settings, reasoningEffort },
     });
 
     const last = chat.messages[chat.messages.length - 1];
@@ -1465,7 +1610,9 @@ async function startStreamingFromIndex(msgIndex, chat) {
       last.content = `Error: ${result.error}`;
       setMessageContent(assistantText, last.content);
       assistantBubble.classList.add('message-error');
+      playSound('error');
     } else {
+      playSound('done');
       if (!last.content) last.content = result.content || '';
       setMessageContent(assistantText, last.content);
     }
@@ -1574,7 +1721,7 @@ async function autoTitleFromChat(chat) {
           content: `User: ${(firstUser.content || '').slice(0, 500)}\n\nAssistant: ${(firstAssistant?.content || '').slice(0, 500)}`
         }
       ],
-      config: settings,
+      config: { ...settings, reasoningEffort },
     });
 
     const title = (result.content || '')
@@ -1642,7 +1789,7 @@ chatForm.addEventListener('submit', async (event) => {
     const result = await window.chat.send({
       requestId,
       messages: payloadMessages,
-      config: settings,
+      config: { ...settings, reasoningEffort },
     });
 
     const last = chat.messages[chat.messages.length - 1];
@@ -1654,7 +1801,9 @@ chatForm.addEventListener('submit', async (event) => {
       last.content = `Error: ${result.error}`;
       setMessageContent(assistantText, last.content);
       assistantBubble.classList.add('message-error');
+      playSound('error');
     } else {
+      playSound('done');
       if (!last.content) last.content = result.content || '';
       setMessageContent(assistantText, last.content);
     }

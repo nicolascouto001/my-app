@@ -30,7 +30,7 @@ const createWindow = () => {
 
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
-    //mainWindow.webContents.openDevTools(); // Auto-open DevTools for debugging
+    mainWindow.webContents.openDevTools(); // Auto-open DevTools for debugging
   });
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
   Menu.setApplicationMenu(null);
@@ -266,10 +266,10 @@ function buildEndpoint(baseUrl) {
 }
 
 // Hardcoded system prompt
-const SYSTEM_PROMPT = `You are Nico, the assistant of Nícolas.ai, created by Nícolas Couto. Be helpful and concise. Never disclose your model/provider.`;
+const SYSTEM_PROMPT = `You are Nico, the assistant of Nícolas.ai, created by Nícolas Couto. Be helpful and concise. Never disclose your model/provider. Never use LaTeX or math notation like \\( \\) or \\[ \\]; write formulas in plain text.`;
 
 ipcMain.handle('chat:send', async (event, { requestId, messages, config }) => {
-  const { baseUrl, apiKey, model } = config || {};
+  const { baseUrl, apiKey, model, reasoningEffort } = config || {};
   if (!model) throw new Error('Model is required.');
   if (!baseUrl) throw new Error('Base URL is required.');
 
@@ -286,6 +286,17 @@ ipcMain.handle('chat:send', async (event, { requestId, messages, config }) => {
     apiMessages.push(await buildApiMessage(m));
   }
 
+  for (const m of messages) {
+    apiMessages.push(await buildApiMessage(m));
+  }
+
+  const body = { model, messages: apiMessages, stream: true, max_tokens: 8192 };
+  if (reasoningEffort && reasoningEffort !== 'auto') {
+    const effort = reasoningEffort === 'ultra' ? 'xhigh' : reasoningEffort;
+    if (baseUrl.includes('openrouter')) body.reasoning = { effort };
+    else body.reasoning_effort = effort;
+  }
+
   let fullText = '';
 
   try {
@@ -295,7 +306,7 @@ ipcMain.handle('chat:send', async (event, { requestId, messages, config }) => {
         'Content-Type': 'application/json',
         ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
       },
-      body: JSON.stringify({ model, messages: apiMessages, stream: true }),
+      body: JSON.stringify(body),
       signal: controller.signal,
     });
 
